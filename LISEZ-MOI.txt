@@ -15,3 +15,18 @@ CÂBLES : touchez une prise puis faites glisser (ou touchez) jusqu'à l'autre : 
 Faites glisser une fiche pour la déplacer, lâchez-la dans le vide pour la retirer. Échap annule.
 Un câble dans une entrée remplace son pré-câblage ; réglez le curseur au-dessus pour l'entendre.
 Le clavier est masqué au départ : bouton « Clavier ». « Tenir » joue une note sans clavier.
+
+VERSION 3
+Menu en haut : Fichier, Édition, Affichage, Son, Pédales. « Masquer le menu » puis ☰ pour le rappeler.
+Polyphonie : Son > Poly 4 ou 6 voix (plus lourd sur téléphone).
+Fenêtres : glisser la barre de titre pour déplacer, rond rouge pour fermer, ▼ pour ranger ou détacher.
+Pédales : bouton rond pour activer (LED rouge), potards en glissant vers le haut ou le bas.
+Les pédales allumées se suivent dans l'ordre où elles ont été ajoutées.
+
+VERSION 4
+Affichage : Prophet, Boîte à rythmes, Salon en ligne. Son : choisir l'instrument joué au clavier.
+Salon : le site doit être en ligne (HTTPS). Privé = même code pour tous ; Salon ouvert = sans code.
+4 musiciens au maximum. Chacun entend le son réel des autres (synthé, pédales, rythmes).
+Un seul joueur lance la boîte à rythmes, les autres l'entendent. Casque conseillé.
+Le son arrive avec le délai du réseau. Service public gratuit PeerJS, sans garantie ;
+certains réseaux (4G, entreprise) bloquent la liaison directe.

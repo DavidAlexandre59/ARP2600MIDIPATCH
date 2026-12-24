@@ -25,3 +25,14 @@ body{margin:0;height:100%;display:flex;flex-direction:column;background:#141414;
 @media(max-height:560px){.pedal{width:130px}.pedal b{width:28px;height:28px}.foot{width:30px;height:30px;margin:2px}.pedal .nom{min-height:0}#sign{font-size:10px}}
 #menus button{color:#111}
 #dock{flex-wrap:wrap;justify-content:center;max-height:48vh;overflow:auto}#dock>#kbd{order:1;flex:1 0 100%}
+.wood{background:linear-gradient(#5a3520,#3b2113);border:1px solid #7a4a2a}.wood .body{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#161616;margin:4px;border-radius:6px;max-width:min(520px,94vw);align-items:center;justify-content:center}
+.wood label{display:flex;flex-direction:column;align-items:center;font-size:10px}.wood label input{width:84px;accent-color:#e06a10}.tabs{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;width:100%}.tabs .on{background:#e8914a;color:#000}#room input{width:150px}#room output{width:100%;text-align:center}
+#poly5 .body{max-width:min(980px,96vw);gap:4px}#poly5 fieldset{border:1px solid #ddd;border-radius:6px;display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:2px 6px 6px;align-items:flex-end;justify-content:center}#poly5 legend{font-size:10px;text-transform:uppercase}
+.knob b{width:30px;height:30px;border-radius:50%;background:linear-gradient(#eee 0 0) 50% 2px/3px 10px no-repeat,#111;border:3px solid #999;box-sizing:border-box;touch-action:none;cursor:ns-resize}.knob small{font-size:9px}
+.sw{font-size:9px!important;background:#222;color:#fff;border:1px solid #888;border-radius:3px}.sw.on{background:#c11;border-color:#f66}
+#poly5.wood{border:8px solid #5a3520}
+#desk{flex:1;min-height:0;display:grid;gap:4px;padding:4px;position:relative}
+.inst{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}.inst>.title{flex:none}.inst>.body{position:absolute;left:50%;top:calc(50% + 12px);translate:-50% -50%;margin:0;width:max-content;max-width:520px}
+#poly5>.body{width:940px;max-width:940px}.inst.wood{background:#3b2113}
+.inst.float{position:fixed;width:min(640px,92vw);height:min(430px,62vh);resize:both}.inst.max{position:absolute;inset:0;z-index:60!important;width:auto;height:auto}.inst.max.float{position:fixed;inset:34px 0 0}
+.title .mx{background:#28c840;color:#063}
