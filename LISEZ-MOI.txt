@@ -30,3 +30,13 @@ Salon : le site doit être en ligne (HTTPS). Privé = même code pour tous ; Sal
 Un seul joueur lance la boîte à rythmes, les autres l'entendent. Casque conseillé.
 Le son arrive avec le délai du réseau. Service public gratuit PeerJS, sans garantie ;
 certains réseaux (4G, entreprise) bloquent la liaison directe.
+
+VERSION 6
+Prophet : potards et boutons sur la façade ; 1 à 8 rappellent les sons, Bank change de page.
+Mini Pops : touches combinables, A/B = 20 rythmes.
+Pédales : choisir « Branchée sur » ou tirer la prise ◉ d’un instrument jusqu’à une pédale.
+Photo et façades appartiennent à leurs marques : site à garder pour un usage privé.
+
+VERSION 7
+Salon : « Inviter un ami » crée un code, un lien et un QR code. L’ami scanne ou ouvre le lien, puis touche « Rejoindre ».
+Micro : bouton « Activer le micro » (HTTPS obligatoire). Utilisez un casque pour éviter l’écho.

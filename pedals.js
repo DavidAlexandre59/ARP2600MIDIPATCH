@@ -21,12 +21,27 @@ wah:{name:'Auto-Wah Canard',color:'#e8c21a',knobs:[['Vitesse',3],['Plage',6],['M
 crush:{name:'Broyeur 8 bits',color:'#222831',knobs:[['Bits',5],['Tone',8],['Mix',8]],make(){const b=box(),w=A.createWaveShaper(),t=bq('lowpass',8000);b.i.connect(w);w.connect(t);t.connect(b.wet);b.set=([bits,tone,m])=>{const s=Math.max(2,Math.round(24-bits*2.2));w.curve=shape(x=>Math.round(x*s)/s).curve;t.frequency.value=500+tone*1000;mix(b,m/10)};return b}}};
 let pedals=[];
 // chaîne : synthé → pédales allumées, dans l'ordre d'ajout → compresseur → sortie
-function chain(){if(!M)return;M.in.disconnect();let last=M.in;for(const p of pedals){if(!p.fx){p.fx=FX_TYPES[p.type].make();p.fx.set(p.v)}p.fx.o.disconnect();if(p.on){last.connect(p.fx.i);last=p.fx.o}}last.connect(M.comp)}
-function addPedal(type,v,on=false){const t=FX_TYPES[type];if(!t||pedals.length>=12)return;const p={type,on,v:v?[...v]:t.knobs.map(k=>k[1]),fx:null},el=document.createElement('div');p.el=el;pedals.push(p);
+const BUS={'2600':['in','2600','#ffd21f'],p5:['p5','Prophet','#ff3b3b'],drums:['dr','Mini Pops','#2ee05a']};
+// chaque instrument a sa propre chaîne : instrument → ses pédales allumées → sortie
+function chain(){if(!M)return;for(const p of pedals){if(!p.fx){p.fx=FX_TYPES[p.type].make();p.fx.set(p.v)}p.fx.o.disconnect()}
+  for(const k in BUS){let last=M[BUS[k][0]];last.disconnect();for(const p of pedals)if(p.to==k&&p.on){last.connect(p.fx.i);last=p.fx.o}last.connect(M.comp)}}
+function addPedal(type,v,on=false,to){const t=FX_TYPES[type];if(!t||pedals.length>=12)return;const p={type,on,to:BUS[to]?to:(typeof target!='undefined'?target:'2600'),v:v?[...v]:t.knobs.map(k=>k[1]),fx:null},el=document.createElement('div');p.el=el;pedals.push(p);
   el.className='pedal p-'+type;el.style.setProperty('--col',t.color);el.innerHTML='<div class="knobs"></div><div class="nom"></div><i class="led"></i><button class="foot" aria-label="Activer la pédale"></button>';el.querySelector('.nom').textContent=t.name;
   t.knobs.forEach(([label],i)=>{const k=document.createElement('label');k.innerHTML='<b></b><small></small>';k.children[1].textContent=label;const b=k.children[0],show=()=>b.style.transform=`rotate(${p.v[i]*27-135}deg)`,put=x=>{p.v[i]=Math.max(0,Math.min(10,x));show();p.fx&&p.fx.set(p.v)};show();
     let y,s;b.onpointerdown=e=>{e.preventDefault();y=e.clientY;s=p.v[i];b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId))put(s+(y-e.clientY)/12)};b.onwheel=e=>{e.preventDefault();put(p.v[i]-Math.sign(e.deltaY)*.5)};el.querySelector('.knobs').append(k)});
   const light=()=>el.classList.toggle('lit',p.on);el.querySelector('.foot').onclick=()=>{audio();p.on=!p.on;light();chain()};light();
+  const sel=document.createElement('select');for(const k in BUS)sel.add(new Option('← '+BUS[k][1],k));sel.value=p.to;sel.onchange=()=>{p.to=sel.value;chain()};p.sel=sel;el.append(sel);
   makeWin(el,t.name,()=>{pedals=pedals.filter(x=>x!=p);p.fx&&p.fx.o.disconnect();el.remove();chain()},true);chain()}
-const fxState=()=>pedals.map(p=>({type:p.type,on:p.on,v:[...p.v]}));
-function fxLoad(list){for(const p of pedals){p.fx&&p.fx.o.disconnect();p.el.remove()}pedals=[];chain();for(const p of list)addPedal(p.type,p.v,p.on)}
+const fxState=()=>pedals.map(p=>({type:p.type,to:p.to,on:p.on,v:[...p.v]}));
+function fxLoad(list){for(const p of pedals){p.fx&&p.fx.o.disconnect();p.el.remove()}pedals=[];chain();for(const p of list)addPedal(p.type,p.v,p.on,p.to)}
+// câbles instrument → pédale → pédale, et prise à glisser depuis le titre de chaque instrument
+const WNS='http://www.w3.org/2000/svg',wires=document.createElementNS(WNS,'svg');wires.id='wires';document.body.append(wires);
+const insId={'2600':'i2600',p5:'poly5',drums:'drums'};let pull=null;
+(function draw(t){requestAnimationFrame(draw);let d='';const path=(a,b,c)=>{const sag=50+Math.sin(t/600+a[0])*4;d+=`<path stroke="${c}" d="M${a}C${a[0]},${a[1]+sag} ${b[0]},${b[1]+sag} ${b}"/><circle fill="${c}" cx="${a[0]}" cy="${a[1]}" r="5"/><circle fill="${c}" cx="${b[0]}" cy="${b[1]}" r="5"/>`};
+  for(const k in BUS){const ins=document.getElementById(insId[k]);if(!ins||ins.hidden)continue;let r=ins.getBoundingClientRect(),from=[r.left+r.width/2,r.bottom-6];
+    for(const p of pedals.filter(x=>x.to==k)){const q=p.el.getBoundingClientRect();path(from,[q.left+14,q.top+34],BUS[k][2]);from=[q.right-14,q.top+34]}}
+  if(pull)path(pull.from,pull.to,BUS[pull.k][2]);if(wires.dataset.d!==d){wires.dataset.d=d;wires.innerHTML=d}})(0);
+function jack(k){const t=document.getElementById(insId[k]).querySelector('.title'),b=document.createElement('button');b.className='out';b.textContent='◉';b.title='Tirer un câble vers une pédale';b.style.background=BUS[k][2];t.children[1].after(b);
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const r=b.getBoundingClientRect();pull={k,from:[r.x+10,r.y+10],to:[e.clientX,e.clientY]}};
+  b.onpointermove=e=>{if(pull)pull.to=[e.clientX,e.clientY]};
+  b.onpointerup=e=>{if(!pull)return;const p=pedals.find(x=>x.el===document.elementFromPoint(e.clientX,e.clientY)?.closest('.pedal'));if(p){audio();p.to=k;p.sel.value=k;chain()}pull=null};b.onpointercancel=()=>pull=null}

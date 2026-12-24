@@ -5,7 +5,7 @@ const insts=[i2600,$('poly5'),$('drums')];
 function layout(){const n=insts.filter(w=>!w.hidden&&w.parentNode==desk).length||1,wide=desk.clientWidth>desk.clientHeight*1.2,cols=n==1?1:wide?2:1;
   desk.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;desk.style.gridTemplateRows=`repeat(${Math.ceil(n/cols)},minmax(0,1fr))`}
 // le contenu de chaque instrument est mis à l’échelle de sa fenêtre
-function fitBody(w){const b=w.querySelector('.body');if(!b||!w.clientWidth)return;b.style.transform='none';const s=Math.min(1.8,(w.clientWidth-8)/b.offsetWidth,(w.clientHeight-w.querySelector('.title').offsetHeight-8)/b.offsetHeight);b.style.transform=`scale(${s})`}
+function fitBody(w){if(w.id=='poly5'){const f=w.querySelector('.face'),h=w.clientHeight-w.querySelector('.title').offsetHeight-36;f.style.width=Math.max(0,Math.min(w.clientWidth-8,h*1960/408))+'px';return}const b=w.querySelector('.body');if(!b||!w.clientWidth)return;b.style.transform='none';const s=Math.min(1.8,(w.clientWidth-8)/b.offsetWidth,(w.clientHeight-w.querySelector('.title').offsetHeight-8)/b.offsetHeight);b.style.transform=`scale(${s})`}
 const watch=new ResizeObserver(()=>{layout();insts.forEach(fitBody)});
 for(const w of insts){w.home=desk;desk.append(w);w.classList.add('inst');
   const t=w.querySelector('.title'),m=el('button','mx',0,'⛶');m.setAttribute('aria-label','Mettre en avant');t.lastChild.before(m);
@@ -18,3 +18,4 @@ new MutationObserver(layout).observe(document.body,{subtree:true,attributes:true
 MENUS.Affichage.unshift(['2600',()=>{i2600.hidden=!i2600.hidden},()=>!i2600.hidden]);
 MENUS.Affichage.push(['Ranger les instruments',()=>insts.forEach(w=>{w.classList.remove('max','float');w.style.cssText='';desk.append(w)})]);
 layout();
+Object.keys(insId).forEach(jack);
