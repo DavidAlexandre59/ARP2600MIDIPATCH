@@ -1,0 +1,17 @@
+SIMULATEUR DE PATCHS 2600
+
+Mise en ligne : dézippez et envoyez TOUS les fichiers dans le même dossier de votre hébergement.
+La page doit être servie en HTTPS (obligatoire pour le MIDI).
+
+MIDI : bouton « MIDI », puis choisir l'entrée et la sortie. Chrome, Edge ou Firefox sur PC / Mac.
+Pas de MIDI dans Safari ni sur iPhone / iPad.
+La sortie envoie les notes (canal 1), pas la position des curseurs.
+
+Clavier d'ordinateur : rangée Q S D F (AZERTY) ou A S D F (QWERTY), dièses sur la rangée au-dessus.
+Double-clic sur un curseur : valeur du relevé. Molette : réglage fin.
+Les patchs enregistrés restent dans le navigateur de l'appareil.
+
+CÂBLES : touchez une prise puis faites glisser (ou touchez) jusqu'à l'autre : une sortie vers une entrée.
+Faites glisser une fiche pour la déplacer, lâchez-la dans le vide pour la retirer. Échap annule.
+Un câble dans une entrée remplace son pré-câblage ; réglez le curseur au-dessus pour l'entendre.
+Le clavier est masqué au départ : bouton « Clavier ». « Tenir » joue une note sans clavier.
