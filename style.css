@@ -1,6 +1,5 @@
 :root{color-scheme:dark;box-sizing:border-box;height:100%;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 body{margin:0;height:100%;display:flex;flex-direction:column;background:#141414;color:#eee;font:13px system-ui}
-header{display:flex;flex-wrap:wrap;gap:3px;padding:3px;align-items:center}button,select{font:inherit;padding:4px 7px;max-width:170px}button.on{background:#b06a30;color:#fff}
 #w{flex:1;min-height:0;overflow:auto;touch-action:pan-x pan-y}#p{position:relative;margin:auto}#p img{width:100%;display:block}
 #p i{position:absolute;width:1.5%;height:2%;transform:translate(-50%,-50%);background:#0c0c0c;border:1px solid #888;border-radius:3px;box-sizing:border-box;touch-action:none;cursor:grab}
 #p i.h{width:.8%;height:2.8%}#p i::before{content:"";position:absolute;inset:25%;border-radius:50%;background:var(--c);box-shadow:0 0 5px 2px var(--c)}#p i::after{content:"";position:absolute;inset:-6px}
@@ -8,3 +7,21 @@ header{display:flex;flex-wrap:wrap;gap:3px;padding:3px;align-items:center}button
 #k .n{background:#222;color:#fff;height:clamp(36px,9vh,80px)}#k button.on{background:#e8914a}
 @media(max-height:500px){header{flex-wrap:nowrap;overflow-x:auto;flex:none}header>*{flex:none}button,select{padding:2px 6px}#k button{height:48px}#k .n{height:30px}}
 #c{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#k[hidden]{display:none}#p i{z-index:1}
+[hidden]{display:none!important}button,select,input{font:inherit}
+#bar{display:flex;align-items:center;gap:6px;padding:0 8px;min-height:30px;background:#e9e9ec;color:#111;flex-wrap:wrap}#menus{display:flex;flex-wrap:wrap}#menus button{background:none;border:0;padding:5px 9px;border-radius:4px}#menus button:hover{background:#0a66d8;color:#fff}
+#bar select{max-width:170px}#sign{margin-left:auto;font-weight:600;font-size:12px}#show{position:fixed;top:4px;right:4px;z-index:999;padding:4px 10px}
+.menu{position:fixed;z-index:1000;display:flex;flex-direction:column;background:#f2f2f4;border:1px solid #aaa;border-radius:6px;box-shadow:0 6px 18px #0008;padding:4px;overflow-y:auto}.menu button{background:none;border:0;color:#111;text-align:left;padding:6px 12px;border-radius:4px;flex:none}.menu button:hover{background:#0a66d8;color:#fff}
+#dock{display:flex;gap:8px;overflow-x:auto;flex:none;align-items:flex-end;padding:0 6px}#dock:empty{display:none}#dock #kbd,#dock>#kbd{flex:1 0 100%}#kbd:not(.float){flex:none}
+.win{border-radius:10px;overflow:hidden;background:#222;flex:none}.win.float{position:fixed;box-shadow:0 10px 30px #000a}#kbd.float{width:min(640px,96vw)}
+.title{display:flex;align-items:center;gap:6px;padding:2px 6px;background:#d8d8dc;color:#222;cursor:move;touch-action:none;user-select:none;font-size:11px}.title span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+.title button{border:0;width:20px;height:20px;border-radius:50%;padding:0;line-height:1;cursor:pointer}.title .x{background:#ff5f57;color:#5a0b07;font-weight:700}
+#scope canvas{display:block;width:min(300px,80vw)}
+.pedal{width:160px;background:var(--col);text-align:center;color:#fff}.pedal .knobs{display:flex;justify-content:space-around;padding:8px 2px 2px}.pedal label{display:flex;flex-direction:column;align-items:center;font-size:10px;text-shadow:0 1px 2px #000}
+.pedal b{width:36px;height:36px;border-radius:50%;background:linear-gradient(#111 0 0) 50% 3px/3px 12px no-repeat,#eee;border:4px solid #222;touch-action:none;cursor:ns-resize;box-sizing:border-box}
+.pedal .nom{font:700 12px Georgia,serif;padding:4px;min-height:30px;text-shadow:0 1px 2px #000}.led{display:block;width:9px;height:9px;border-radius:50%;background:#400;margin:auto}.lit .led{background:#ff2a2a;box-shadow:0 0 8px 3px #f22}
+.foot{width:44px;height:44px;border-radius:50%;margin:6px;border:6px solid #777;background:radial-gradient(#fff,#999);cursor:pointer}.foot:active{transform:translateY(2px)}
+.p-reverb b,.p-chorus b{background-color:#bde0ff}.p-delay .nom{font-family:monospace;background:#e8e0c8;color:#222;text-shadow:none}.p-phaser .nom{font:900 italic 12px system-ui;border-block:3px solid #fff}
+.p-drive{color:#222}.p-drive label,.p-drive .nom{color:#222;text-shadow:none}.p-fuzz b{border-radius:25%}.p-trem{border-radius:40px 40px 8px 8px}.p-wah b{border-color:#000;background-color:#f33}.p-crush{font-family:monospace}.p-crush .nom{font-family:monospace;color:#4dff88}.p-flanger .nom{letter-spacing:2px;color:#111;text-shadow:none}
+@media(max-height:560px){.pedal{width:130px}.pedal b{width:28px;height:28px}.foot{width:30px;height:30px;margin:2px}.pedal .nom{min-height:0}#sign{font-size:10px}}
+#menus button{color:#111}
+#dock{flex-wrap:wrap;justify-content:center;max-height:48vh;overflow:auto}#dock>#kbd{order:1;flex:1 0 100%}

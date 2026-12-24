@@ -13,40 +13,57 @@ for(const c of C){const[i,,,t,,top,bot]=c,e=E[i]=document.createElement('i');e.c
 // zoom
 let W=0,fitted=true,D=0;const full=()=>Math.min($('w').clientWidth,$('w').clientHeight*1984/1455);
 function size(w){W=Math.max(full(),Math.min(3200,w));$('p').style.width=W+'px';fitted=W<=full()+1}
-$('zm').onclick=()=>size(W*.8);$('zp').onclick=()=>size(W*1.25);$('fit').onclick=()=>size(0);
 new ResizeObserver(()=>size(fitted?0:W)).observe($('w'));
 $('w').addEventListener('touchmove',ev=>{const t=ev.touches;if(t.length!=2)return;ev.preventDefault();const d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);if(D){const w=$('w'),r=w.getBoundingClientRect(),x=(t[0].clientX+t[1].clientX)/2-r.left,y=(t[0].clientY+t[1].clientY)/2-r.top,o=W;size(W*d/D);w.scrollLeft=(w.scrollLeft+x)*W/o-x;w.scrollTop=(w.scrollTop+y)*W/o-y}D=d},{passive:false});
 $('w').addEventListener('touchend',()=>D=0);
 // patchs
-let mine={};try{mine=JSON.parse(localStorage.patchs2||'{}')}catch(e){}
-const store=()=>{try{localStorage.patchs2=JSON.stringify(mine)}catch(e){$('info').value='Enregistrement impossible'}};
-function list(sel){$('l').innerHTML='';for(const n of Object.keys({...PATCHES,...mine}))$('l').add(new Option(n,n));if(sel)$('l').value=sel}
-function load(n){const v={...base,...(mine[n]||PATCHES[n])};for(const c of C){P[c[0]]=v[c[0]];draw(c)}setCables((mine[n]||PATCHES[n]).w||[])}
-$('l').onchange=()=>load($('l').value);list();
-$('s').onclick=()=>{let i=1;while(mine['Mon patch '+i])i++;const n='Mon patch '+i;mine[n]={...P,w:cables.map(w=>[...w])};store();list(n)};
-$('del').onclick=()=>{if(!mine[$('l').value]){$('info').value='Patch de base : non supprimable';return}delete mine[$('l').value];store();list();load($('l').value)};
+let mine={},current='Relevé Antonus';try{mine=JSON.parse(localStorage.patchs2||'{}')}catch(e){}
+const say=t=>$('info').value=t;
+const store=()=>{try{localStorage.patchs2=JSON.stringify(mine)}catch(e){say('Enregistrement impossible')}};
+const snapshot=()=>({...P,w:cables.map(w=>[...w]),fx:fxState()});
+function list(){$('l').innerHTML='';for(const n of Object.keys({...PATCHES,...mine}))$('l').add(new Option(n,n));$('l').value=current}
+function apply(p){const v={...base,...p};for(const c of C){P[c[0]]=v[c[0]];draw(c)}setCables(p.w||[]);if(p.fx)fxLoad(p.fx)}
+function load(n){current=n;apply(mine[n]||PATCHES[n]);list()}
+function save(n){mine[n]=snapshot();current=n;store();list();say('Enregistré : '+n)}
+function saveAs(){$('dlg').hidden=false;let i=1;while(mine['Mon patch '+i])i++;$('name').value='Mon patch '+i;$('name').select()}
+$('ok').onclick=()=>{const n=$('name').value.trim();if(n){save(n);$('dlg').hidden=true}};$('no').onclick=()=>$('dlg').hidden=true;
+$('name').onkeydown=e=>{if(e.key=='Enter')$('ok').onclick()};
+function exportPatch(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));a.download=current+'.json';a.click()}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text()),n=f.name.replace(/\.json$/,'');apply(p);save(n)}catch(x){say('Fichier illisible')}e.target.value=''};
+$('l').onchange=()=>{load($('l').value);$('l').blur()};
 // jouer
-let oct=0,hold=false,midiOut=null;const held=[];
-function play(n){const i=held.indexOf(n);if(i>=0)held.splice(i,1);held.push(n);noteOn(n);midiOut&&midiOut.send([0x90,n,100]);paint()}
-function stop(n){const i=held.indexOf(n);if(i<0||hold)return;held.splice(i,1);midiOut&&midiOut.send([0x80,n,0]);if(held.length){note=held[held.length-1];update()}else noteOff();paint()}
-function paint(){for(const b of $('k').children)b.classList.toggle('on',held.includes(+b.dataset.n+oct*12))}
+let oct=0,hold=false,midiOut=null;const held=new Set();
+function play(n){held.add(n);noteOn(n);midiOut&&midiOut.send([0x90,n,100]);paint()}
+function stop(n){if(!held.has(n)||hold)return;held.delete(n);noteOff(n);midiOut&&midiOut.send([0x80,n,0]);paint()}
+function paint(){for(const b of $('k').querySelectorAll('[data-n]'))b.classList.toggle('on',held.has(+b.dataset.n+oct*12))}
+function releaseAll(){hold=false;[...held].forEach(stop)}
 const names=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
 for(let n=36;n<=60;n++){const b=document.createElement('button');b.dataset.n=n;b.textContent=names[n%12].includes('#')?'':names[n%12];if(names[n%12].includes('#'))b.className='n';let cur;
   b.onpointerdown=e=>{e.preventDefault();cur=n+oct*12;play(cur)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>stop(cur);$('k').append(b)}
 const keys='KeyA KeyW KeyS KeyE KeyD KeyF KeyT KeyG KeyY KeyH KeyU KeyJ KeyK'.split(' '),down={};
-addEventListener('keydown',e=>{const i=keys.indexOf(e.code);if(i<0||e.repeat||e.ctrlKey||e.metaKey)return;e.preventDefault();play(down[e.code]=48+i+oct*12)});
+addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const i=keys.indexOf(e.code);if(i<0||e.repeat||e.ctrlKey||e.metaKey)return;e.preventDefault();play(down[e.code]=48+i+oct*12)});
 addEventListener('keyup',e=>{if(e.code in down){stop(down[e.code]);delete down[e.code]}});
-function release(){hold=false;$('h').classList.remove('on');[...held].forEach(stop)}
-$('h').onclick=()=>{if(hold)release();else{hold=true;$('h').classList.add('on');audio();if(!held.length)play(48+oct*12)}};
-$('kt').onclick=()=>{$('k').hidden=!$('k').hidden;$('kt').classList.toggle('on',!$('k').hidden)};
-$('nc').onclick=()=>setCables([]);
-$('od').onclick=()=>{release();oct=Math.max(-2,oct-1)};$('ou').onclick=()=>{release();oct=Math.min(2,oct+1)};
-$('snd').onclick=()=>{audio();noteOn(60);setTimeout(noteOff,600);$('snd').textContent='Test son'};
 ['pointerup','touchend','keydown'].forEach(t=>addEventListener(t,()=>{if(A&&A.state!='running')A.resume()}));
 // MIDI
-function onMidi({data:[s,n,v]}){const t=s&0xf0;if(t==0x90&&v){noteOn(n);held.includes(n)||held.push(n);paint()}else if(t==0x80||t==0x90){const h=hold;hold=false;const o=midiOut;midiOut=null;stop(n);midiOut=o;hold=h}else if(t==0xb0&&n==1){change(C.find(c=>c[0]=='vd'),clamp(v/12.7))}}
-$('midi').onclick=async()=>{audio();if(!navigator.requestMIDIAccess){$('info').value='MIDI non pris en charge par ce navigateur (utiliser Chrome, Edge ou Firefox sur ordinateur)';return}
-  let m;try{m=await navigator.requestMIDIAccess()}catch(e){$('info').value='Accès MIDI refusé';return}
-  let cur=null;const fill=()=>{for(const[id,map,label]of[['in',m.inputs,'Entrée MIDI'],['out',m.outputs,'Sortie MIDI']]){const s=$(id),old=s.value;s.hidden=false;s.innerHTML='';s.add(new Option(label+' : aucune',''));map.forEach(p=>s.add(new Option(p.name,p.id)));s.value=map.has(old)?old:''}pick()};
-  const pick=()=>{if(cur)cur.onmidimessage=null;cur=m.inputs.get($('in').value)||null;if(cur)cur.onmidimessage=onMidi;release();midiOut=m.outputs.get($('out').value)||null};
-  $('in').onchange=$('out').onchange=pick;m.onstatechange=fill;fill();$('info').value='MIDI activé'};
+function onMidi({data:[s,n,v]}){const t=s&0xf0;if(t==0x90&&v){held.add(n);noteOn(n);paint()}else if(t==0x80||t==0x90){held.delete(n);noteOff(n);paint()}else if(t==0xb0&&n==1)change(C.find(c=>c[0]=='vd'),clamp(v/12.7))}
+let midiAccess=null,cur=null;
+async function midi(){audio();if(!navigator.requestMIDIAccess){say('MIDI non pris en charge ici (Chrome, Edge ou Firefox sur ordinateur)');return}
+  try{midiAccess=await navigator.requestMIDIAccess()}catch(e){say('Accès MIDI refusé');return}
+  const fill=()=>{for(const[id,map,label]of[['in',midiAccess.inputs,'Entrée'],['out',midiAccess.outputs,'Sortie']]){const s=$(id),old=s.value;s.innerHTML='';s.add(new Option(label+' : aucune',''));map.forEach(p=>s.add(new Option(p.name,p.id)));s.value=map.has(old)?old:''}pick()};
+  const pick=()=>{if(cur)cur.onmidimessage=null;cur=midiAccess.inputs.get($('in').value)||null;if(cur)cur.onmidimessage=onMidi;releaseAll();midiOut=midiAccess.outputs.get($('out').value)||null};
+  $('in').onchange=$('out').onchange=pick;midiAccess.onstatechange=fill;fill();$('midibox').hidden=false;say('MIDI activé')}
+// menus
+function mode(n){releaseAll();setPoly(n);say(n>1?'Polyphonie '+n+' voix':'Monophonie')}
+const octave=d=>{releaseAll();oct=Math.max(-2,Math.min(2,oct+d));say('Octave '+oct)};
+const MENUS={
+Fichier:[['Nouveau patch',()=>{current='Relevé Antonus';apply({w:[],fx:[]});list()}],['Enregistrer',()=>mine[current]?save(current):saveAs()],['Enregistrer sous…',saveAs],['Importer…',()=>$('file').click()],['Exporter…',exportPatch],['Supprimer',()=>{if(!mine[current])return say('Patch de base : non supprimable');delete mine[current];store();load('Relevé Antonus')}]],
+'Édition':[['Retirer les câbles',()=>setCables([])],['Curseurs du relevé',()=>apply({w:cables})]],
+Affichage:[['Clavier',()=>toggle('kbd'),()=>!$('kbd').hidden],['Oscilloscope',()=>toggle('scope'),()=>!$('scope').hidden],['Tout voir',()=>size(0)],['Zoom +',()=>size(W*1.25)],['Zoom −',()=>size(W*.8)],['Masquer le menu',()=>{$('bar').hidden=true;$('show').hidden=false}]],
+Son:[['Activer / tester',()=>{audio();noteOn(60);setTimeout(()=>noteOff(60),600)}],['Mono',()=>mode(1),()=>poly==1],['Poly 4 voix',()=>mode(4),()=>poly==4],['Poly 6 voix',()=>mode(6),()=>poly==6],['Tenir les notes',()=>{if(hold)releaseAll();else{audio();if(!held.size)play(48+oct*12);hold=true}},()=>hold],['Octave +',()=>octave(1)],['Octave −',()=>octave(-1)],['Activer le MIDI',midi]],
+'Pédales':Object.entries(FX_TYPES).map(([k,t])=>['+ '+t.name,()=>addPedal(k)]).concat([['Retirer toutes les pédales',()=>fxLoad([])]])};
+let open=null;const closeMenu=()=>{open&&open.remove();open=null};
+function openMenu(btn,items){closeMenu();const m=open=document.createElement('div');m.className='menu';for(const[label,fn,on]of items){const b=document.createElement('button');b.textContent=(on&&on()?'✓ ':'')+label;b.onclick=()=>{closeMenu();fn()};m.append(b)}document.body.append(m);const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-4)+'px';m.style.top=r.bottom+'px';m.style.maxHeight=innerHeight-r.bottom-8+'px';m.dataset.for=btn.textContent}
+for(const[title,items]of Object.entries(MENUS)){const b=document.createElement('button');b.textContent=title;b.onclick=()=>open&&open.dataset.for==title?closeMenu():openMenu(b,items);$('menus').append(b)}
+addEventListener('pointerdown',e=>{if(open&&!e.target.closest('.menu,#menus'))closeMenu()});
+$('show').onclick=()=>{$('bar').hidden=false;$('show').hidden=true};
+list();
