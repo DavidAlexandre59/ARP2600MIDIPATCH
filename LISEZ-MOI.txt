@@ -45,3 +45,7 @@ VERSION 8
 Clavier : choisir son instrument dans la barre du clavier. MS-20 : glisser d’une prise à l’autre, toucher une entrée pour débrancher.
 Instruments en miniature au départ ; bouton vert pour agrandir.
 LinnDrum : pads, pas à pas, swing ; au clavier, chaque touche joue un son. « Charger un son » remplace le son du pad choisi (non conservé après fermeture).
+
+VERSION 9
+Menu « Instruments » séparé, boutons Mono / Poly dans la barre, barre propre à chaque instrument (instrument + preset).
+Bouton « Salon en ligne » près de la signature : indiquer son nom et son instrument.

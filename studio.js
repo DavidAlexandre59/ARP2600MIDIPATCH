@@ -121,10 +121,10 @@ async function enter(k){audio();leave();state.textContent='Connexion…';try{awa
   if(!tx){tx=A.createMediaStreamDestination();M.an.connect(tx)}
   const id='xeal2600-'+k,opt=window.PEER_OPTS||{};peer=new Peer(id,opt);answer(peer);peer.on('open',status);
   // premier arrivé : il tient la liste des musiciens (4 au maximum)
-  peer.on('connection',c=>{if(datas.length>=3){c.on('open',()=>c.close());return}c.on('open',()=>{c.send({ids:datas.map(d=>d.peer)});datas.push(c)});c.on('close',()=>datas=datas.filter(d=>d!=c))});
+  peer.on('connection',c=>{if(datas.length>=3){c.on('open',()=>c.close());return}hook(c);c.on('open',()=>{c.send({ids:datas.map(d=>d.peer)});datas.push(c)});c.on('close',()=>datas=datas.filter(d=>d!=c))});
   peer.on('error',e=>{if(e.type!='unavailable-id'){state.textContent='Erreur réseau : '+e.type;return}
-    peer.destroy();peer=new Peer(opt);answer(peer);peer.on('error',x=>state.textContent='Erreur réseau : '+x.type);
-    peer.on('open',()=>{const c=peer.connect(id,{serialization:'json'});c.on('data',m=>{for(const other of[id,...m.ids])listen(peer.call(other,tx.stream))})})})}
+    peer.destroy();peer=new Peer(opt);answer(peer);peer.on('connection',hook);peer.on('error',x=>state.textContent='Erreur réseau : '+x.type);
+    peer.on('open',()=>{const c=peer.connect(id,{serialization:'json'});hook(c);c.on('data',m=>{if(!m.ids)return;for(const o of m.ids)hook(peer.connect(o,{serialization:'json'}));for(const other of[id,...m.ids])listen(peer.call(other,tx.stream))})})})}
 join.onclick=()=>{const k=code.value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');k.length<4?state.textContent='Code : au moins 4 lettres ou chiffres.':enter('p-'+k)};
 open_.onclick=()=>enter('ouvert');quit.onclick=leave;
 // ---------- aiguillage du clavier ----------
