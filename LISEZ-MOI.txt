@@ -53,8 +53,3 @@ Bouton « Salon en ligne » près de la signature : indiquer son nom et son inst
 VERSION 10 (JamSyn)
 Réglages en direct, installation sauvegardée dans le navigateur, BPM commun, canal MIDI par instrument,
 pédale ajoutée depuis la barre du haut, voix dans la barre du 2600, pédales Small Stone et Electric Mistress (façon).
-
-VERSION 11
-Menu Instruments : VCS 3, Eminent 310, Mellotron, RMI, TR-909, EKO, Looper (façades et sons approchants).
-Looper : choisir l’instrument par piste, Rec puis Rec pour fermer la boucle (mesures entières).
-Salon : la disposition de l’hôte est partagée ; curseurs et contour colorés par joueur.
