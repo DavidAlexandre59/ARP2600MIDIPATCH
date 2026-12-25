@@ -33,22 +33,22 @@ on(n){audio();this.off(n);const v=this.v,t=A.currentTime;while(this.notes.size>=
   if(!this.lfo){this.lfo=A.createOscillator();this.lfo.type='triangle';this.lfo.start();this.depth=A.createGain();this.lfo.connect(this.depth)}
   this.tune();
   const hz=k=>440*2**((k-69)/12),f=[0,1].map(()=>A.createBiquadFilter()),amp=A.createGain(),pm=A.createGain(),all=[];f[0].connect(f[1]);f[1].connect(amp);amp.connect(M.p5);
-  const lfo=(on,p,s)=>{if(on&&v.lfoA){const g=A.createGain();g.gain.value=v.lfoA*s;this.depth.connect(g);g.connect(p);all.push({stop:x=>setTimeout(()=>g.disconnect(),(x-A.currentTime)*1000)})}};
+  const live=[],lfos=[];let pmG,ng;const lfo=(id,p,s)=>{{const g=A.createGain();g.gain.value=v[id]*v.lfoA*s;lfos.push([g,id,s]);this.depth.connect(g);g.connect(p);all.push({stop:x=>setTimeout(()=>g.disconnect(),(x-A.currentTime)*1000)})}};
   const osc=(type,pw,semi,cents,level,isA)=>{const o=A.createOscillator(),g=A.createGain();if(type=='pulse')o.setPeriodicWave(pulse(.5+(pw-5)*.08));else o.type=type;
-    const goal=hz(n+semi);o.frequency.setValueAtTime(v.glide&&this.last?hz(this.last+semi):goal,t);o.frequency.setTargetAtTime(goal,t,.002+v.glide*v.glide*.004);o.detune.value=cents+((v.tune??5)-5)*20;g.gain.value=level/25;o.connect(g);g.connect(f[0]);o.start(t);all.push(o);lfo(isA?v.lA:v.lB,o.detune,30);return o};
+    const goal=hz(n+semi);o.frequency.setValueAtTime(v.glide&&this.last?hz(this.last+semi):goal,t);o.frequency.setTargetAtTime(goal,t,.002+v.glide*v.glide*.004);o.detune.value=cents+((v.tune??5)-5)*20;g.gain.value=level/25;o.connect(g);g.connect(f[0]);o.start(t);all.push(o);live.push({o,g,isA,pulse:type=='pulse'});lfo(isA?'lA':'lB',o.detune,30);return o};
   const stack=v.uni?[-2,-1,0,1,2]:[0];
   for(const u of stack){const d=u*v.det*3,k=v.uni?.45:1,a=[],b=[];
-    if(v.aSaw)a.push(osc('sawtooth',0,Math.round((v.aF-5)*4.8),d,v.mA*k,1));if(v.aSq)a.push(osc('pulse',v.aPW,Math.round((v.aF-5)*4.8),d,v.mA*k,1));
-    const bs=Math.round((v.bF-5)*4.8)-(v.lowF?60:0),bc=d+v.bFine*4+v.det;
-    if(v.bSaw)b.push(osc('sawtooth',0,bs,bc,v.mB*k));if(v.bTri)b.push(osc('triangle',0,bs,bc,v.mB*k*1.5));if(v.bSq)b.push(osc('pulse',v.bPW,bs,bc,v.mB*k));
-    if(v.pmOsc){const src=A.createOscillator(),g=A.createGain();src.type='triangle';src.frequency.value=hz(n+bs);g.gain.value=v.pmOsc*(v.pmA?400:250);src.connect(g);if(v.pmA)a.forEach(o=>g.connect(o.detune));if(v.pmF)f.forEach(x=>g.connect(x.detune));src.start(t);all.push(src)}
+    const sa=Math.round((v.aF-5)*4.8),bs=Math.round((v.bF-5)*4.8)-(v.lowF?60:0),bc=d+v.bFine*4+v.det,mk=(list,sw,...p)=>{list.push(osc(...p));const l=live.at(-1);l.sw=sw;l.d=d};
+    mk(a,'aSaw','sawtooth',0,sa,d,v.aSaw*v.mA*k,1);mk(a,'aSq','pulse',v.aPW,sa,d,v.aSq*v.mA*k,1);
+    mk(b,'bSaw','sawtooth',0,bs,bc,v.bSaw*v.mB*k);mk(b,'bTri','triangle',0,bs,bc,v.bTri*v.mB*k*1.5);mk(b,'bSq','pulse',v.bPW,bs,bc,v.bSq*v.mB*k);
+    if(v.pmOsc){const src=A.createOscillator(),g=A.createGain();src.type='triangle';src.frequency.value=hz(n+bs);g.gain.value=v.pmOsc*(v.pmA?400:250);src.connect(g);pmG=g;if(v.pmA)a.forEach(o=>g.connect(o.detune));if(v.pmF)f.forEach(x=>g.connect(x.detune));src.start(t);all.push(src)}
     if(v.pmEnv&&v.pmA)a.forEach(o=>{o.detune.setTargetAtTime(d+v.pmEnv*240,t,.005+v.fa*v.fa*.01);o.detune.setTargetAtTime(d+v.pmEnv*24*v.fs,t+.02+v.fa*v.fa*.03,.03+v.fd*v.fd*.02)})}
-  if(v.mN){const nb=A.createBuffer(1,A.sampleRate,A.sampleRate),x=nb.getChannelData(0);for(let j=0;j<x.length;j++)x[j]=Math.random()*2-1;const s=A.createBufferSource(),g=A.createGain();s.buffer=nb;s.loop=true;g.gain.value=v.mN/30;s.connect(g);g.connect(f[0]);s.start(t);all.push(s)}
+  {const nb=A.createBuffer(1,A.sampleRate,A.sampleRate),x=nb.getChannelData(0);for(let j=0;j<x.length;j++)x[j]=Math.random()*2-1;const s=A.createBufferSource(),g=A.createGain();s.buffer=nb;s.loop=true;g.gain.value=v.mN/30;ng=g;s.connect(g);g.connect(f[0]);s.start(t);all.push(s)}
   const cut=Math.min(16000,40*2**(v.cut*.85)*(v.kbd?2**((n-60)/24):1)),peak=Math.min(18000,cut*2**(v.amt*.5*(1+(v.pmF?v.pmEnv/10:0)))),fa=.003+v.fa*v.fa*.03,aa=.004+v.aa*v.aa*.03;
-  f.forEach((x,i)=>{x.Q.value=i?v.res*1.4-3:v.res*.6-3;x.frequency.setValueAtTime(cut,t);x.frequency.linearRampToValueAtTime(peak,t+fa);x.frequency.setTargetAtTime(Math.max(30,cut+(peak-cut)*v.fs/10),t+fa,.02+v.fd*v.fd*.02);lfo(v.lF,x.detune,200)});
+  f.forEach((x,i)=>{x.Q.value=i?v.res*1.4-3:v.res*.6-3;x.frequency.setValueAtTime(cut,t);x.frequency.linearRampToValueAtTime(peak,t+fa);x.frequency.setTargetAtTime(Math.max(30,cut+(peak-cut)*v.fs/10),t+fa,.02+v.fd*v.fd*.02);lfo('lF',x.detune,200)});
   amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(v.vol/10,t+aa);amp.gain.setTargetAtTime(v.vol*v.as/100,t+aa,.02+v.ad*v.ad*.02);
-  this.last=n;this.notes.set(n,{all,amp,r:.02+v.ar*v.ar*.02})},
-tune(){if(this.lfo){const v=this.v;this.lfo.type=v.lsaw?'sawtooth':v.lsq?'square':'triangle';this.lfo.frequency.value=.1+this.v.lfoF**2*.15;this.depth.gain.value=1+(v.wheel||0)/5}},
+  this.last=n;this.notes.set(n,{all,amp,live,lfos,f,ng,pm:pmG,k:v.uni?.45:1,r:.02+v.ar*v.ar*.02})},
+tune(){if(this.live)this.notes.forEach((x,n)=>this.live(n,x));if(this.lfo){const v=this.v;this.lfo.type=v.lsaw?'sawtooth':v.lsq?'square':'triangle';this.lfo.frequency.value=.1+this.v.lfoF**2*.15;this.depth.gain.value=1+(v.wheel||0)/5}},
 off(n){const x=this.notes.get(n);if(!x)return;this.notes.delete(n);const t=A.currentTime;if(this.v.rel)x.r=Math.max(x.r,.8);x.amp.gain.cancelScheduledValues(t);x.amp.gain.setTargetAtTime(0,t,x.r);x.all.forEach(o=>o.stop(t+x.r*6))}};
 const p5=panel('poly5','p5','Façon Prophet-5 · 5 voix',true),face=el('div','face',p5),draws=[];
 el('img',0,face).src='prophet.jpg';
@@ -111,7 +111,7 @@ const room=panel('room','wood','Salon en ligne',false),code=el('input',0,room),j
 code.placeholder='Code du salon';code.maxLength=20;pick26.onclick=()=>setTarget('2600');pickP.onclick=()=>setTarget('p5');
 const status=()=>state.textContent=calls.length?'Connecté : '+(calls.length+1)+' musiciens':'En attente d’un autre musicien…';
 function listen(call){const a=new Audio();a.autoplay=true;
-  call.on('stream',s=>{if(!call.scoped){call.scoped=1;window.RA=window.RA||A.createAnalyser();A.createMediaStreamSource(s).connect(RA)}if(!calls.includes(call)){calls.push(call);call.audio=a}a.srcObject=s;a.play().catch(()=>state.textContent='Touchez la page pour entendre les autres.');status()});
+  call.on('stream',s=>{if(!call.scoped){call.scoped=1;window.RA=window.RA||A.createAnalyser();A.createMediaStreamSource(s).connect(RA)}if(!calls.includes(call)){calls.push(call);call.audio=a}a.srcObject=s;try{call.peerConnection.getReceivers().forEach(r=>{r.playoutDelayHint=0;r.jitterBufferTarget=0})}catch(e){}a.play().catch(()=>state.textContent='Touchez la page pour entendre les autres.');status()});
   call.on('close',()=>{calls=calls.filter(x=>x!=call);a.srcObject=null;status()})}
 addEventListener('pointerdown',()=>calls.forEach(c=>c.audio.play().catch(()=>{})));
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,ko)=>{const s=el('script',0,document.head);s.src=window.PEER_SRC||'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';s.onload=ok;s.onerror=ko});
