@@ -14,6 +14,9 @@ const PRESETS={'Cuivres':{fa:4,cut:4,amt:7,aa:3},'Nappe':{aa:7,ar:8,fa:7,cut:5,l
 'Cloche Poly-Mod':{pmOsc:6,pmA:1,bF:8,mB:0,cut:8,ad:7,as:0,ar:7},'Lead unisson':{uni:1,det:6,glide:4,cut:7,res:3},'Cordes':{aa:6,ar:6,aSq:1,aPW:3,cut:6,amt:2,lA:0,lB:1,lfoA:.6}};
 // Sons « façon » : réglages approchants, à partir d’artistes connus pour avoir utilisé le Prophet-5
 Object.assign(PRESETS,{
+'Style Jarre · nappe façon Oxygène':{aa:6,ar:8,as:9,cut:4.5,res:3,det:6,lfoA:.8,lfoF:5,lB:1,lA:0},
+'Style Jarre · séquence façon Équinoxe':{aSaw:1,bSq:1,bSaw:0,cut:3,amt:6,res:5,fd:2.5,fs:1,ad:3,as:1,ar:2},
+'Style Jarre · solo sifflé':{aSaw:0,bSaw:0,bTri:1,mA:0,mB:9,cut:8,glide:5,aa:2,as:9,ar:5,lfoA:.8,lfoF:6.5,lB:1,lA:0},
 'Phil Collins · In the Air Tonight (nappe)':{aa:5,ar:7,as:9,cut:3.5,amt:2,fa:6,fs:7,det:2,aSq:0,mB:7},
 'Kim Carnes · Bette Davis Eyes (intro)':{aSaw:0,aSq:1,aPW:2.5,bSq:1,bSaw:0,bPW:3,cut:6,amt:4,fd:4,fs:3,ad:5,as:5,ar:5,det:4},
 'Japan / Sakamoto · Ghosts':{pmOsc:4,pmF:1,bF:7,mB:2,cut:6,res:4,amt:3,fd:4,fs:1,ad:6,as:0,ar:6},
@@ -51,7 +54,7 @@ const p5=panel('poly5','p5','Façon Prophet-5 · 5 voix',true),face=el('div','fa
 el('img',0,face).src='prophet.jpg';
 const preset=el('select',0,p5);for(const n of ['Initial',...Object.keys(PRESETS)])preset.add(new Option(n,n));
 function applyP(n){Object.assign(P5.v,DEF,PRESETS[n]);preset.value=n;draws.forEach(f=>f());P5.tune()}
-preset.onchange=()=>{applyP(preset.value);preset.blur()};
+preset.onchange=()=>{applyP(preset.value);preset.blur();setTarget('p5');P5.on(60);setTimeout(()=>P5.off(60),700)};
 const at=(e,x,y)=>{e.style.left=(x-10)/9.8+'%';e.style.top=(y-10)/2.04+'%';face.append(e);return e};
 // potards posés sur la photo : [réglage, x, y]
 for(const[id,x,y]of[['pmEnv',52,62],['pmOsc',98,62],['lfoA',50,113],['lfoF',101,113],['wheel',49,163],['aF',242,62],['aPW',350,62],['bF',242,113],['bFine',292,113],['bPW',422,113],['glide',240,165],['mA',443,62],['mB',489,62],['mN',535,62],['det',535,113],['cut',624,62],['res',669,62],['amt',715,62],['fa',601,111],['fd',646,111],['fs',691,111],['fr',737,111],['tune',808,60],['aa',807,111],['ad',852,111],['as',898,111],['ar',944,111],['vol',880,166]]){
@@ -69,7 +72,8 @@ at(el('button','prog'),463,166).onclick=()=>{bank=(bank+1)%Math.ceil(pnames().le
 for(let i=0;i<8;i++)at(el('button','prog'),539+i*26,168).onclick=()=>{const n=pnames()[bank*8+i];if(n){applyP(n);disp.textContent=(bank+1)+''+(i+1)}};
 at(el('button','prog'),331,166).onclick=()=>applyP('Initial');
 let target='2600';
-function setTarget(t){releaseAll();target=t;if(t=='p5')$('poly5').hidden=false;say('Mon clavier joue : '+(t=='p5'?'Prophet':'2600'))}
+const assign=document.createElement('select');assign.id='assign';for(const[v,t]of[['2600','2600'],['p5','Prophet'],['ms','MS-20']])assign.add(new Option('Clavier → '+t,v));$('kbd').querySelector('.title').children[1].replaceChildren(assign);assign.onchange=()=>{setTarget(assign.value);assign.blur()};
+function setTarget(t){releaseAll();target=t;$({p5:'poly5',ms:'ms20',ln:'linn','2600':'i2600'}[t]||'kbd')&&($({p5:'poly5',ms:'ms20',ln:'linn','2600':'i2600'}[t]).hidden=false);$('assign').value=t;say('Mon clavier joue : '+$('assign').selectedOptions[0].text)}
 // ---------- Façon Mini Pops 7 : 10 touches × 2 (A/B) = 20 rythmes combinables, 15 sons ----------
 const NA=['Waltz','Samba','Mambo','Rumba','Tango','Bossa nova','Rock 1','Rock 2','March 2/4','Swing'],
 NB=['Jazz waltz','Meringue','Cha-cha','Beguine','Habanera','Slow rock','Rock 3','Rock 4','March 6/8','Latin swing'];
@@ -107,7 +111,7 @@ const room=panel('room','wood','Salon en ligne',false),code=el('input',0,room),j
 code.placeholder='Code du salon';code.maxLength=20;pick26.onclick=()=>setTarget('2600');pickP.onclick=()=>setTarget('p5');
 const status=()=>state.textContent=calls.length?'Connecté : '+(calls.length+1)+' musiciens':'En attente d’un autre musicien…';
 function listen(call){const a=new Audio();a.autoplay=true;
-  call.on('stream',s=>{if(!calls.includes(call)){calls.push(call);call.audio=a}a.srcObject=s;a.play().catch(()=>state.textContent='Touchez la page pour entendre les autres.');status()});
+  call.on('stream',s=>{if(!call.scoped){call.scoped=1;window.RA=window.RA||A.createAnalyser();A.createMediaStreamSource(s).connect(RA)}if(!calls.includes(call)){calls.push(call);call.audio=a}a.srcObject=s;a.play().catch(()=>state.textContent='Touchez la page pour entendre les autres.');status()});
   call.on('close',()=>{calls=calls.filter(x=>x!=call);a.srcObject=null;status()})}
 addEventListener('pointerdown',()=>calls.forEach(c=>c.audio.play().catch(()=>{})));
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,ko)=>{const s=el('script',0,document.head);s.src=window.PEER_SRC||'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';s.onload=ok;s.onerror=ko});
@@ -125,8 +129,8 @@ join.onclick=()=>{const k=code.value.trim().toLowerCase().replace(/[^a-z0-9]/g,'
 open_.onclick=()=>enter('ouvert');quit.onclick=leave;
 // ---------- aiguillage du clavier ----------
 const local={on:noteOn,off:noteOff},mineNotes=new Map();
-noteOn=n=>{mineNotes.set(n,target);target=='p5'?P5.on(n):local.on(n)};
-noteOff=n=>{const i=mineNotes.get(n)||target;mineNotes.delete(n);i=='p5'?P5.off(n):local.off(n)};
+noteOn=n=>{mineNotes.set(n,target);target=='p5'?P5.on(n):target=='ms'?MS.on(n):target=='ln'?(audio(),LN.hit((n+96-36)%16)):local.on(n)};
+noteOff=n=>{const i=mineNotes.get(n)||target;mineNotes.delete(n);i=='p5'?P5.off(n):i=='ms'?MS.off(n):i=='ln'?0:local.off(n)};
 const show=id=>[()=>toggle(id),()=>!$(id).hidden];
 MENUS.Affichage.splice(2,0,['Prophet',...show('poly5')],['Boîte à rythmes',...show('drums')],['Salon en ligne',...show('room')]);
 MENUS.Son.push(['Clavier joue le 2600',()=>setTarget('2600'),()=>target=='2600'],['Clavier joue le Prophet',()=>setTarget('p5'),()=>target=='p5']);
@@ -148,3 +152,4 @@ mr.oninput=()=>calls.forEach(c=>c.audio.volume=mr.value/10);
 // lien d’invitation ouvert : le code est déjà rempli, il reste un bouton à toucher
 function fromLink(){const m=location.hash.match(/^#salon=([a-z0-9]{4,20})$/);if(!m)return;code.value=m[1];$('room').hidden=false;join.textContent='▶ Rejoindre mon ami';join.classList.add('go');state.textContent='Invitation reçue : touchez « Rejoindre mon ami ».'}
 addEventListener('hashchange',fromLink);fromLink();
+MENUS.Affichage.splice(3,0,['MS-20',...show('ms20')]);MENUS.Son.push(['Clavier joue le MS-20',()=>setTarget('ms'),()=>target=='ms']);

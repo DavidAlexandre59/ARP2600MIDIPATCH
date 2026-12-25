@@ -14,8 +14,10 @@ function makeWin(el,title,onClose,docked){
 function toggle(id){const el=document.getElementById(id);el.hidden=!el.hidden;if(!el.hidden&&el.classList.contains('float'))el.style.zIndex=++top_}
 const sc=document.getElementById('scope');makeWin(sc,'Oscilloscope',()=>sc.hidden=true);
 const kb=document.getElementById('kbd');makeWin(kb,'Clavier',()=>kb.hidden=true,true);
-const cv=sc.querySelector('canvas'),cx=cv.getContext('2d'),wave=new Float32Array(2048);
+const cv=sc.querySelector('canvas'),cx=cv.getContext('2d'),wave=new Float32Array(2048),far=new Float32Array(2048);
 (function scope(){requestAnimationFrame(scope);if(sc.hidden)return;const{width:w,height:h}=cv;cx.fillStyle='#04140a';cx.fillRect(0,0,w,h);
   cx.strokeStyle='#17472a';cx.lineWidth=1;cx.beginPath();for(let i=1;i<8;i++){cx.moveTo(i*w/8,0);cx.lineTo(i*w/8,h)}for(let i=1;i<4;i++){cx.moveTo(0,i*h/4);cx.lineTo(w,i*h/4)}cx.stroke();
-  if(M)M.an.getFloatTimeDomainData(wave);let s=1;while(s<1000&&!(wave[s-1]<0&&wave[s]>=0))s++;
-  cx.strokeStyle='#4dff88';cx.lineWidth=2;cx.beginPath();for(let i=0;i<w;i++){const y=h/2-wave[(s+i*2)%2048]*h*.6;i?cx.lineTo(i,y):cx.moveTo(i,y)}cx.stroke()})();
+  wave.fill(0);far.fill(0);if(M)M.an.getFloatTimeDomainData(wave);if(window.RA)RA.getFloatTimeDomainData(far);
+  const trace=(data,color,width)=>{let s=1;while(s<1000&&!(data[s-1]<0&&data[s]>=0))s++;cx.strokeStyle=color;cx.lineWidth=width;cx.beginPath();for(let i=0;i<w;i++){const y=h/2-data[(s+i*2)%2048]*h*.6;i?cx.lineTo(i,y):cx.moveTo(i,y)}cx.stroke()};
+  if(window.RA){trace(wave.map((v,i)=>v+far[i]),'#ffffff',2.5);trace(far,'#ff9a1f',1.2);cx.fillStyle='#ff9a1f';cx.fillText('Amis',40,12);cx.fillStyle='#fff';cx.fillText('Ensemble',75,12)}
+  trace(wave,'#4dff88',window.RA?1.2:2);cx.fillStyle='#4dff88';cx.fillText('Moi',8,12)})();

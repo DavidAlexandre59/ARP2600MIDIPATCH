@@ -21,7 +21,7 @@ wah:{name:'Auto-Wah Canard',color:'#e8c21a',knobs:[['Vitesse',3],['Plage',6],['M
 crush:{name:'Broyeur 8 bits',color:'#222831',knobs:[['Bits',5],['Tone',8],['Mix',8]],make(){const b=box(),w=A.createWaveShaper(),t=bq('lowpass',8000);b.i.connect(w);w.connect(t);t.connect(b.wet);b.set=([bits,tone,m])=>{const s=Math.max(2,Math.round(24-bits*2.2));w.curve=shape(x=>Math.round(x*s)/s).curve;t.frequency.value=500+tone*1000;mix(b,m/10)};return b}}};
 let pedals=[];
 // chaîne : synthé → pédales allumées, dans l'ordre d'ajout → compresseur → sortie
-const BUS={'2600':['in','2600','#ffd21f'],p5:['p5','Prophet','#ff3b3b'],drums:['dr','Mini Pops','#2ee05a']};
+const BUS={'2600':['in','2600','#ffd21f'],p5:['p5','Prophet','#ff3b3b'],ms:['ms','MS-20','#c56bff'],ln:['ln','LinnDrum','#2a8cff'],drums:['dr','Mini Pops','#2ee05a']};
 // chaque instrument a sa propre chaîne : instrument → ses pédales allumées → sortie
 function chain(){if(!M)return;for(const p of pedals){if(!p.fx){p.fx=FX_TYPES[p.type].make();p.fx.set(p.v)}p.fx.o.disconnect()}
   for(const k in BUS){let last=M[BUS[k][0]];last.disconnect();for(const p of pedals)if(p.to==k&&p.on){last.connect(p.fx.i);last=p.fx.o}last.connect(M.comp)}}
@@ -36,7 +36,7 @@ const fxState=()=>pedals.map(p=>({type:p.type,to:p.to,on:p.on,v:[...p.v]}));
 function fxLoad(list){for(const p of pedals){p.fx&&p.fx.o.disconnect();p.el.remove()}pedals=[];chain();for(const p of list)addPedal(p.type,p.v,p.on,p.to)}
 // câbles instrument → pédale → pédale, et prise à glisser depuis le titre de chaque instrument
 const WNS='http://www.w3.org/2000/svg',wires=document.createElementNS(WNS,'svg');wires.id='wires';document.body.append(wires);
-const insId={'2600':'i2600',p5:'poly5',drums:'drums'};let pull=null;
+const insId={ln:'linn',ms:'ms20','2600':'i2600',p5:'poly5',drums:'drums'};let pull=null;
 (function draw(t){requestAnimationFrame(draw);let d='';const path=(a,b,c)=>{const sag=50+Math.sin(t/600+a[0])*4;d+=`<path stroke="${c}" d="M${a}C${a[0]},${a[1]+sag} ${b[0]},${b[1]+sag} ${b}"/><circle fill="${c}" cx="${a[0]}" cy="${a[1]}" r="5"/><circle fill="${c}" cx="${b[0]}" cy="${b[1]}" r="5"/>`};
   for(const k in BUS){const ins=document.getElementById(insId[k]);if(!ins||ins.hidden)continue;let r=ins.getBoundingClientRect(),from=[r.left+r.width/2,r.bottom-6];
     for(const p of pedals.filter(x=>x.to==k)){const q=p.el.getBoundingClientRect();path(from,[q.left+14,q.top+34],BUS[k][2]);from=[q.right-14,q.top+34]}}

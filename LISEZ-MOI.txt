@@ -40,3 +40,8 @@ Photo et façades appartiennent à leurs marques : site à garder pour un usage 
 VERSION 7
 Salon : « Inviter un ami » crée un code, un lien et un QR code. L’ami scanne ou ouvre le lien, puis touche « Rejoindre ».
 Micro : bouton « Activer le micro » (HTTPS obligatoire). Utilisez un casque pour éviter l’écho.
+
+VERSION 8
+Clavier : choisir son instrument dans la barre du clavier. MS-20 : glisser d’une prise à l’autre, toucher une entrée pour débrancher.
+Instruments en miniature au départ ; bouton vert pour agrandir.
+LinnDrum : pads, pas à pas, swing ; au clavier, chaque touche joue un son. « Charger un son » remplace le son du pad choisi (non conservé après fermeture).

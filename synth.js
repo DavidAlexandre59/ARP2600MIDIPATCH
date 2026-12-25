@@ -14,7 +14,7 @@ function audio(){
   try{navigator.audioSession.type='playback'}catch(e){}
   A=new(window.AudioContext||window.webkitAudioContext)();A.resume();
   const rev=A.createConvolver(),b=A.createBuffer(2,A.sampleRate*2,A.sampleRate);for(let c=0;c<2;c++){const x=b.getChannelData(c);for(let j=0;j<x.length;j++)x[j]=(Math.random()*2-1)*Math.pow(1-j/x.length,3)}rev.buffer=b;
-  M={in:A.createGain(),p5:A.createGain(),dr:A.createGain(),rev,comp:A.createDynamicsCompressor(),an:A.createAnalyser()};rev.connect(M.in);M.comp.connect(M.an);M.an.connect(A.destination);chain();
+  M={in:A.createGain(),p5:A.createGain(),dr:A.createGain(),ms:A.createGain(),ln:A.createGain(),rev,comp:A.createDynamicsCompressor(),an:A.createAnalyser()};rev.connect(M.in);M.comp.connect(M.an);M.an.connect(A.destination);chain();
   voices();
   const buf=new Float32Array(32);setInterval(()=>{if(!(P.z2>0&&P.z1>0))return;for(const v of V)if(A.currentTime-v.last>1/(1+P.z2*1.5)){v.last=A.currentTime;v.dst.shin.getFloatTimeDomainData(buf);set(v.src.sh.offset,buf[31]*P.z1/10,.003)}},15);
 }
