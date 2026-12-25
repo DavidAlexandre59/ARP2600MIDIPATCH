@@ -38,7 +38,7 @@ try{const s=JSON.parse(localStorage.jamsyn||'null');if(s){apply({...s.P,w:s.w,fx
   s.win.forEach(([h,fl,x,y,wd],i)=>{const w=wins[i];w.hidden=h;if(fl){w.classList.add('float');document.body.append(w);Object.assign(w.style,{left:x,top:y,width:wd,zIndex:++top_})}})}}catch(e){}
 setInterval(save,2000);addEventListener('pagehide',save);
 // fenêtres toujours cadrées : la hauteur suit la largeur, sans bandes noires
-fitBody=w=>{const b=w.querySelector('.body');if(w.hidden||!w.clientWidth)return;const head=w.querySelector('.title').offsetHeight+w.querySelector('.ibar').offsetHeight,face=b.querySelector('.face');
+fitBody=w=>{const b=w.querySelector('.body');if(w.hidden||!w.clientWidth)return;const head=w.querySelector('.title').offsetHeight+w.querySelector('.ibar').offsetHeight,face=b?.querySelector('.face');
   const ratio=w.id=='i2600'?1984/1455:face?+face.dataset.ratio||1960/408:b.offsetWidth/b.offsetHeight;
   if(w.classList.contains('max')){const wd=Math.min(desk.clientWidth,(desk.clientHeight-head)*ratio);w.style.width=wd+'px';w.style.left=(desk.clientWidth-wd)/2+'px';w.dataset.max=1}else if(w.dataset.max){delete w.dataset.max;w.style.width=w.style.left=''}
   const h=Math.round(head+w.clientWidth/ratio)+'px';if(w.style.height!=h)w.style.height=h;

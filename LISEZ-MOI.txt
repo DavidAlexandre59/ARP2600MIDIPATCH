@@ -49,3 +49,7 @@ LinnDrum : pads, pas à pas, swing ; au clavier, chaque touche joue un son. « C
 VERSION 9
 Menu « Instruments » séparé, boutons Mono / Poly dans la barre, barre propre à chaque instrument (instrument + preset).
 Bouton « Salon en ligne » près de la signature : indiquer son nom et son instrument.
+
+VERSION 10 (JamSyn)
+Réglages en direct, installation sauvegardée dans le navigateur, BPM commun, canal MIDI par instrument,
+pédale ajoutée depuis la barre du haut, voix dans la barre du 2600, pédales Small Stone et Electric Mistress (façon).

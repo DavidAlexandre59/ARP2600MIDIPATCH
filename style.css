@@ -62,3 +62,7 @@ body{margin:0;height:100%;display:flex;flex-direction:column;background:#141414;
 .inst>.body{top:calc(50% + 24px)}.p5>.body,.ms>.body{top:56px!important}
 #vox{display:flex;gap:2px;align-items:center}#vox button{border:1px solid #888;border-radius:5px;background:#fff;color:#111;padding:2px 8px}#vox button.on{background:#0a66d8;color:#fff}
 #salon{background:#e06a10;color:#fff;border:0;border-radius:5px;padding:3px 10px;font-weight:700}#players{margin-left:auto;font-size:12px;font-weight:600}#sign{margin-left:0}#info{margin-right:auto}
+#bar{position:relative;z-index:100000}.menu{z-index:2147483000!important}
+.p5>.body,.ms>.body{top:48px!important}.inst.float{resize:horizontal}#desk>.inst{align-self:flex-start}#desk>.inst.max{bottom:auto;right:auto}
+#bpm input{width:52px}.mled{font-size:11px;opacity:.25}.mled.on{opacity:1}.mled.hit{text-shadow:0 0 6px currentColor}.ibar{flex-wrap:nowrap}.ibar select{min-width:0}
+#vox button{white-space:nowrap;font-size:10px;padding:1px 4px!important}#vox small{display:none}.ibar{gap:3px}.ibar select{flex:0 1 auto}

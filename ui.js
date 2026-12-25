@@ -41,7 +41,7 @@ const names=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si
 for(let n=36;n<=60;n++){const b=document.createElement('button');b.dataset.n=n;b.textContent=names[n%12].includes('#')?'':names[n%12];if(names[n%12].includes('#'))b.className='n';let cur;
   b.onpointerdown=e=>{e.preventDefault();cur=n+oct*12;play(cur)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>stop(cur);$('k').append(b)}
 const keys='KeyA KeyW KeyS KeyE KeyD KeyF KeyT KeyG KeyY KeyH KeyU KeyJ KeyK'.split(' '),down={};
-addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const i=keys.indexOf(e.code);if(i<0||e.repeat||e.ctrlKey||e.metaKey)return;e.preventDefault();play(down[e.code]=48+i+oct*12)});
+addEventListener('keydown',e=>{if(e.target.matches('input:not([type=range]),textarea'))return;const i=keys.indexOf(e.code);if(i<0||e.repeat||e.ctrlKey||e.metaKey)return;e.preventDefault();play(down[e.code]=48+i+oct*12)});
 addEventListener('keyup',e=>{if(e.code in down){stop(down[e.code]);delete down[e.code]}});
 ['pointerup','touchend','keydown'].forEach(t=>addEventListener(t,()=>{if(A&&A.state!='running')A.resume()}));
 // MIDI
