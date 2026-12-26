@@ -58,3 +58,13 @@ VERSION 11
 Menu Instruments : VCS 3, Eminent 310, Mellotron, RMI, TR-909, EKO, Looper (façades et sons approchants).
 Looper : choisir l’instrument par piste, Rec puis Rec pour fermer la boucle (mesures entières).
 Salon : la disposition de l’hôte est partagée ; curseurs et contour colorés par joueur.
+
+VERSION 12
+Même canal MIDI sur plusieurs machines : elles jouent ensemble.
+Fichier > Exporter / Importer une installation (disposition, réglages, canaux, patchs).
+
+VERSION 13
+Nouvelles façades pour VCS 3, Mellotron, Eminent et RMI : boiseries, voyants, potards et claviers jouables.
+
+VERSION 14
+Frontons seuls pour VCS 3, Mellotron, Eminent et RMI : jouer avec le clavier commun (Affichage > Clavier), MIDI ou clavier d’ordinateur.
