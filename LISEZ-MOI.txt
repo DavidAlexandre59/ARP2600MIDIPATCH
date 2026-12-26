@@ -68,3 +68,12 @@ Nouvelles façades pour VCS 3, Mellotron, Eminent et RMI : boiseries, voyants, p
 
 VERSION 14
 Frontons seuls pour VCS 3, Mellotron, Eminent et RMI : jouer avec le clavier commun (Affichage > Clavier), MIDI ou clavier d’ordinateur.
+
+VERSION 16
+Menu Instruments : « Magnéto 16 pistes » et « Pistes · vue studio ».
+Choisir l’instrument d’une piste, ARM, puis ● pour enregistrer, ■ pour arrêter (les pistes se désarment).
+Un clic sur les numéros de mesure déplace la bande. La bande est gardée dans le navigateur (5 minutes au plus).
+
+VERSION 17
+Tempo global, magnéto stéréo (site en ligne obligatoire), pianos, MIDI automatique, affichage téléphone.
+Envoyez TOUS les fichiers de ce zip dans le même dossier.

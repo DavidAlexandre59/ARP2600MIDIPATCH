@@ -83,7 +83,7 @@ function machine(key,id,name,color,cls,rows,hit,patterns){const x=addInst(key,id
   const show=()=>cells.forEach((row,k)=>row.forEach((b,i)=>b.classList.toggle('on',!!x.steps[k][i]))),go=el('button','go',x.body,'▶ Start'),l=el('label',0,x.body,'Shuffle'),sh=el('input',0,l);sh.type='range';sh.min=0;sh.max=10;sh.value=0;sh.oninput=()=>x.sh=+sh.value;
   go.onclick=()=>{audio();x.playing=!x.playing;if(x.playing){const running=drum.on||LN.on||Object.values(EX).some(y=>y!=x&&y.playing)||loops.some(t=>t.src);if(!running)T0=A.currentTime+.05;x.t=running?nextBar():T0;x.i=0}go.textContent=x.playing?'■ Stop':'▶ Start'};
   setInterval(()=>{if(!x.playing||!A)return;while(x.t<A.currentTime+.12){const i=x.i%16,d=15/bpmNow(),t=x.t+(i%2?d*x.sh/30:0);x.steps.forEach((s,k)=>s[i]&&hit(x,k,t));cells.forEach(row=>row.forEach((b,j)=>b.classList.toggle('now',j==i)));x.t+=d;x.i++}},25);
-  presets(x,patterns,p=>{x.steps=rows.map((_,k)=>{const s=(p[1][k]||'').split(' ');return Array.from({length:16},(_,i)=>+s.includes(''+i))});setTempo(p[0]);show()});x.apply(x.preset.options[0].value);x.show=show;
+  presets(x,patterns,p=>{x.steps=rows.map((_,k)=>{const s=(p[1][k]||'').split(' ');return Array.from({length:16},(_,i)=>+s.includes(''+i))});show()});x.apply(x.preset.options[0].value);x.show=show;
   x.on=n=>{audio();hit(x,n%rows.length,A.currentTime)};x.off=()=>{};return x}
 const setTempo=v=>{const i=$('bpm').querySelector('input');i.value=v;i.dispatchEvent(new Event('change'))};
 let nz9=null;function drumHit(dest,t,[type,f,dur,lv],level){const g=G(0);g.gain.setValueAtTime(Math.max(.001,lv*level/10),t);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(dest);
