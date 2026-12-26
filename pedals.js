@@ -24,7 +24,7 @@ let pedals=[];
 const BUS={'2600':['in','2600','#ffd21f'],p5:['p5','Prophet','#ff3b3b'],ms:['ms','MS-20','#c56bff'],ln:['ln','LinnDrum','#2a8cff'],drums:['dr','Mini Pops','#2ee05a']};
 // chaque instrument a sa propre chaîne : instrument → ses pédales allumées → sortie
 function chain(){if(!M)return;for(const p of pedals){if(!p.fx){p.fx=FX_TYPES[p.type].make();p.fx.set(p.v)}p.fx.o.disconnect()}
-  for(const k in BUS){let last=M[BUS[k][0]];last.disconnect();for(const p of pedals)if(p.to==k&&p.on){last.connect(p.fx.i);last=p.fx.o}last.connect(M.comp)}}
+  for(const k in BUS){let last=M[BUS[k][0]];last.disconnect();for(const p of pedals)if(p.to==k&&p.on){last.connect(p.fx.i);last=p.fx.o}if(!tap[k]){tap[k]=A.createGain();tap[k].connect(M.comp)}last.connect(tap[k])}}
 function addPedal(type,v,on=false,to){const t=FX_TYPES[type];if(!t||pedals.length>=12)return;const p={type,on,to:BUS[to]?to:(typeof target!='undefined'?target:'2600'),v:v?[...v]:t.knobs.map(k=>k[1]),fx:null},el=document.createElement('div');p.el=el;pedals.push(p);
   el.className='pedal p-'+type;el.style.setProperty('--col',t.color);el.innerHTML='<div class="knobs"></div><div class="nom"></div><i class="led"></i><button class="foot" aria-label="Activer la pédale"></button>';el.querySelector('.nom').textContent=t.name;
   t.knobs.forEach(([label],i)=>{const k=document.createElement('label');k.innerHTML='<b></b><small></small>';k.children[1].textContent=label;const b=k.children[0],show=()=>b.style.transform=`rotate(${p.v[i]*27-135}deg)`,put=x=>{p.v[i]=Math.max(0,Math.min(10,x));show();p.fx&&p.fx.set(p.v)};show();

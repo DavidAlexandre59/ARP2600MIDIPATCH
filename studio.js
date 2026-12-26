@@ -73,7 +73,7 @@ for(let i=0;i<8;i++)at(el('button','prog'),539+i*26,168).onclick=()=>{const n=pn
 at(el('button','prog'),331,166).onclick=()=>applyP('Initial');
 let target='2600';
 const assign=document.createElement('select');assign.id='assign';for(const[v,t]of[['2600','2600'],['p5','Prophet'],['ms','MS-20']])assign.add(new Option('Clavier → '+t,v));$('kbd').querySelector('.title').children[1].replaceChildren(assign);assign.onchange=()=>{setTarget(assign.value);assign.blur()};
-function setTarget(t){releaseAll();target=t;$({p5:'poly5',ms:'ms20',ln:'linn','2600':'i2600'}[t]||'kbd')&&($({p5:'poly5',ms:'ms20',ln:'linn','2600':'i2600'}[t]).hidden=false);$('assign').value=t;say('Mon clavier joue : '+$('assign').selectedOptions[0].text)}
+function setTarget(t){releaseAll();target=t;insId[t]&&($(insId[t]).hidden=false);$('assign').value=t;say('Mon clavier joue : '+$('assign').selectedOptions[0].text)}
 // ---------- Façon Mini Pops 7 : 10 touches × 2 (A/B) = 20 rythmes combinables, 15 sons ----------
 const NA=['Waltz','Samba','Mambo','Rumba','Tango','Bossa nova','Rock 1','Rock 2','March 2/4','Swing'],
 NB=['Jazz waltz','Meringue','Cha-cha','Beguine','Habanera','Slow rock','Rock 3','Rock 4','March 6/8','Latin swing'];
