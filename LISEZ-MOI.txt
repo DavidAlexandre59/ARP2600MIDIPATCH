@@ -77,3 +77,7 @@ Un clic sur les numéros de mesure déplace la bande. La bande est gardée dans 
 VERSION 17
 Tempo global, magnéto stéréo (site en ligne obligatoire), pianos, MIDI automatique, affichage téléphone.
 Envoyez TOUS les fichiers de ce zip dans le même dossier.
+
+VERSION 18
+Salon : magnétophone commun. N’importe qui peut lancer, arrêter, armer. Chacun choisit l’instrument de sa piste et l’arme ;
+la piste est envoyée aux autres après ■ (attendre le message « reçue » avant de continuer). Même version pour tous.

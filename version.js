@@ -1,1 +1,1 @@
-$("sign").textContent="v17 · "+$("sign").textContent;
+$("sign").textContent="v18 · "+$("sign").textContent;
