@@ -118,7 +118,7 @@ const lib=()=>window.Peer?Promise.resolve():new Promise((ok,ko)=>{const s=el('sc
 function leave(){peer&&peer.destroy();peer=null;calls.forEach(c=>c.audio.srcObject=null);calls=[];datas=[];state.textContent='Hors salon.'}
 const answer=p=>p.on('call',c=>{c.answer(tx.stream);listen(c)});
 async function enter(k){audio();leave();state.textContent='Connexion…';try{await lib()}catch(e){state.textContent='Pas de connexion au service en ligne.';return}
-  if(!tx){tx=A.createMediaStreamDestination();M.an.connect(tx)}
+  if(!tx){tx=A.createMediaStreamDestination();M.comp.connect(tx)}
   const id='xeal2600-'+k,opt=window.PEER_OPTS||{};peer=new Peer(id,opt);answer(peer);peer.on('open',status);
   // premier arrivé : il tient la liste des musiciens (4 au maximum)
   peer.on('connection',c=>{if(datas.length>=3){c.on('open',()=>c.close());return}hook(c);c.on('open',()=>{c.send({ids:datas.map(d=>d.peer)});datas.push(c)});c.on('close',()=>datas=datas.filter(d=>d!=c))});
@@ -143,7 +143,7 @@ make.onclick=()=>{const abc='abcdefghjkmnpqrstuvwxyz23456789',k=[...crypto.getRa
 share.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Viens jouer au synthé',url:link.value});else{await navigator.clipboard.writeText(link.value);say('Lien copié')}}catch(e){link.select()}};
 join.addEventListener('click',()=>{const k=clean(code.value);if(k.length>3)invite(k)});
 let micStream=null,micGain=null,micOn=false;
-function ensureTx(){audio();if(!tx){tx=A.createMediaStreamDestination();M.an.connect(tx)}}
+function ensureTx(){audio();if(!tx){tx=A.createMediaStreamDestination();M.comp.connect(tx)}}
 mic.onclick=async()=>{ensureTx();
   if(!micStream){try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){state.textContent='Micro refusé ou absent (le site doit être en HTTPS).';return}
     micGain=A.createGain();micGain.gain.value=0;A.createMediaStreamSource(micStream).connect(micGain);micGain.connect(tx)}

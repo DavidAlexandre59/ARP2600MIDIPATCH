@@ -31,7 +31,7 @@ btn('⏮',()=>cmd('loc',0));btn('◀◀',()=>cmd('loc',now()-bar()));btn('▶▶
 const strips=el('div','strips',M_.b),list=el('div','dlist',D.b),views=[];
 const knob=(parent,t,key,label,color)=>{const l=el('label',0,parent),b=el('b',0,l);el('small',0,l,label);b.style.setProperty('--c',color);const show=()=>b.style.transform=`rotate(${t[key]*27-135}deg)`,put=v=>{t[key]=Math.max(0,Math.min(10,v));show();mix()};show();
   let y,s;b.onpointerdown=e=>{e.preventDefault();y=e.clientY;s=t[key];b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId))put(s+(y-e.clientY)/12)};b.onwheel=e=>{e.preventDefault();put(t[key]-Math.sign(e.deltaY)*.5)};return show};
-const sources=sel=>{sel.add(new Option('Entrée',''));for(const k in BUS)sel.add(new Option(BUS[k][1],k))};
+const sources=sel=>{sel.add(new Option('Entrée',''));sel.add(new Option('Tous les instruments','*'));for(const k in BUS)sel.add(new Option(BUS[k][1],k))};
 TP.tr.forEach((t,i)=>{const c=el('div','strip',strips);el('b','no',c,String(i+1));const k1=knob(c,t,'vol','NIVEAU','#d33'),k2=knob(c,t,'pan','PAN','#27c'),arm=el('button','arm',c,'ARM'),st=el('i','st',c),in1=el('select',0,c);sources(in1);
   const row=el('div','drow',list);el('b',0,row,String(i+1).padStart(2,'0'));const in2=el('select',0,row);sources(in2);const R=el('button','r',row,'R'),Mu=el('button','m',row,'M'),So=el('button','s',row,'S'),X=el('button',0,row,'✕');X.title='Effacer la piste';
   const set=v=>{if(TP.rec)return say('Arrêtez l’enregistrement d’abord');t.src=v;if(!v)t.arm=false;refresh()};in1.onchange=()=>set(in1.value);in2.onchange=()=>set(in2.value);
@@ -39,10 +39,10 @@ TP.tr.forEach((t,i)=>{const c=el('div','strip',strips);el('b','no',c,String(i+1)
   Mu.onclick=()=>{t.m=!t.m;refresh();mix()};So.onclick=()=>{t.s=!t.s;refresh();mix()};
   X.onclick=()=>{if(!t.len||TP.rec)return;if(X.textContent=='✕'){X.textContent='Sûr ?';setTimeout(()=>X.textContent='✕',2500);return}X.textContent='✕';erase(i);TP.send&&TP.send({tp:'erase',i})};
   const who=el('em',0,c);views.push(()=>{who.textContent=TP.label(t);in1.value=in2.value=t.src;k1();k2();for(const b of[arm,R])b.classList.toggle('on',t.arm);Mu.classList.toggle('on',t.m);So.classList.toggle('on',t.s);st.className='st'+(t.arm?' a':t.len?' f':'')})});
-TP.mine=TP.mine||(()=>true);TP.label=TP.label||(()=>'');const refresh=()=>views.forEach(f=>f());
+TP.played=TP.played||(()=>true);TP.hears=TP.hears||(()=>true);TP.mine=TP.mine||(()=>true);TP.label=TP.label||(()=>'');const refresh=()=>views.forEach(f=>f());
 // moteur
 function erase(i){const t=TP.tr[i];t.data=null;t.len=0;t.peaks=[];stopSrc(t);refresh();persist(i)}
-function nodes(t){if(t.g)return;t.g=A.createGain();t.p=A.createStereoPanner();t.an=A.createAnalyser();t.an.fftSize=1024;t.g.connect(t.p);t.p.connect(t.an);t.an.connect(M.comp)}
+function nodes(t){if(t.g)return;t.g=A.createGain();t.p=A.createStereoPanner();t.an=A.createAnalyser();t.an.fftSize=1024;t.g.connect(t.p);t.p.connect(t.an);t.an.connect(M.local)}
 function mix(){if(!A)return;for(const t of TP.tr)if(t.g){t.g.gain.value=heard(t)?t.vol/7:0;t.p.pan.value=(t.pan-5)/5}}
 function stopSrc(t){if(t.node){try{t.node.stop()}catch(e){}t.node=null}}
 function stopRec(t){const n=t.proc;if(!n)return;n.port.postMessage(0)}
@@ -52,14 +52,14 @@ const WORK=`registerProcessor('tape',class extends AudioWorkletProcessor{constru
 send(){if(this.n)this.port.postMessage({f:this.f,l:this.l.slice(0,this.n),r:this.r.slice(0,this.n)});this.n=0}
 process(i){if(!this.on)return false;const c=i[0];if(!this.n)this.f=currentFrame;if(c.length){this.l.set(c[0],this.n);this.r.set(c[1]||c[0],this.n)}else{this.l.fill(0,this.n,this.n+128);this.r.fill(0,this.n,this.n+128)}this.n+=128;if(this.n>=4096)this.send();return true}})`;
 let mod=null;const module=()=>mod||(mod=A.audioWorklet.addModule(URL.createObjectURL(new Blob([WORK],{type:'application/javascript'}))));
-function record(t,i){const sr=A.sampleRate,p=new AudioWorkletNode(A,'tape',{channelCount:2,channelCountMode:'explicit',outputChannelCount:[2]}),mute=A.createGain();mute.gain.value=0;t.from=t.src;t.mon=A.createAnalyser();t.mon.fftSize=1024;tap[t.src].connect(t.mon);tap[t.src].connect(p);p.connect(mute);mute.connect(A.destination);t.proc=p;const startAt=TP.start;let first=null;
+function record(t,i){const sr=A.sampleRate,p=new AudioWorkletNode(A,'tape',{channelCount:2,channelCountMode:'explicit',outputChannelCount:[2]}),mute=A.createGain();mute.gain.value=0;t.from=t.src;t.mon=A.createAnalyser();t.mon.fftSize=1024;if(TP.hears(t.src)){tap[t.src].connect(t.mon);tap[t.src].connect(p)}p.connect(mute);mute.connect(A.destination);t.proc=p;const startAt=TP.start;let first=null;
   p.port.onmessage=({data:m})=>{if(m.end){if(first!=null){const fade=Math.min(240,(t.len-first)>>1);for(const d of t.data)for(let j=0;j<fade;j++){d[first+j]*=j/fade;d[t.last-1-j]*=j/fade}}try{tap[t.from].disconnect(p);tap[t.from].disconnect(t.mon)}catch(e){}p.disconnect();t.proc=null;t.mon=null;persist(i);refresh();if(first!=null&&TP.done)TP.done(i,first,t.last);return}
-    let at=m.f-Math.round(startAt*sr),l=m.l,r=m.r;if(at<0){if(at+l.length<=0)return;l=l.subarray(-at);r=r.subarray(-at);at=0}
+    let at=m.f-Math.round(startAt*sr),l=m.l,r=m.r;if(!TP.played(t.from)){l=new Float32Array(l.length);r=new Float32Array(r.length)}if(at<0){if(at+l.length<=0)return;l=l.subarray(-at);r=r.subarray(-at);at=0}
     const end=at+l.length;if(end>TP.max*sr){stop();return}if(!t.data||end>t.data[0].length){const size=Math.max(end,(t.data?.[0].length||sr*20)*2);t.data=[0,1].map(c=>{const n=new Float32Array(size);t.data&&n.set(t.data[c]);return n})}
     if(first==null)first=at;t.data[0].set(l,at);t.data[1].set(r,at);t.last=end;t.len=Math.max(t.len,end);peaks(t,at,end)}}
 const toBuffer=(ctx,t)=>{const b=ctx.createBuffer(2,t.len,A?A.sampleRate:48000);b.copyToChannel(t.data[0].subarray(0,t.len),0);b.copyToChannel(t.data[1].subarray(0,t.len),1);return b};
 async function play(rec){const armed=TP.tr.filter(t=>t.arm&&t.src);if(rec&&!armed.length)return say('Armez au moins une piste');if(TP.playing&&!rec)return;
-  if(rec){if(!A.audioWorklet)return say('Enregistrement impossible : ouvrez le site en HTTPS');try{await module()}catch(e){mod=null;return say('Enregistrement impossible depuis un fichier local : mettez le site en ligne')}}
+  if(rec){if(!A.audioWorklet)return say('Enregistrement impossible : ouvrez le site en HTTPS');try{await module();tap['*']=tap['*']||A.createGain();for(const k in BUS)if(tap[k]){try{tap[k].disconnect(tap['*'])}catch(x){}TP.hears(k)&&tap[k].connect(tap['*'])}}catch(e){mod=null;return say('Enregistrement impossible depuis un fichier local : mettez le site en ligne')}}
   const from=now();if(TP.playing)halt(false);const busy=drum.on||LN.on||Object.values(EX).some(x=>x.playing)||loops.some(x=>x.src);
   const at=busy?nextBar():A.currentTime+.08;if(!busy)T0=at-from;TP.start=at-from;TP.playing=true;TP.rec=rec;
   TP.tr.forEach(t=>{nodes(t);if(rec&&t.arm&&t.src){if(TP.mine(t))record(t,TP.tr.indexOf(t));return}if(t.len&&from<t.len/A.sampleRate){const b=toBuffer(A,t);t.node=A.createBufferSource();t.node.buffer=b;t.node.connect(t.g);t.node.start(at,from)}});mix();state()}
@@ -68,7 +68,7 @@ function stop(){if(TP.playing)halt(true)}
 function locate(s){const was=TP.playing&&!TP.rec;if(TP.playing)halt(true);TP.pos=Math.max(0,Math.min(TP.max,s));if(was)play(false)}
 const state=()=>{bPlay.classList.toggle('on',TP.playing);bRec.classList.toggle('on',TP.rec);lampRec.setAttribute('fill',TP.rec?'#f22':'#511')};
 TP.api={cmd,erase,refresh,mix:()=>mix(),
-  write(i,at,l,r){const t=TP.tr[i],end=at+l.length,sr=A.sampleRate;if(end>TP.max*sr)return;if(!t.data||end>t.data[0].length){const size=Math.max(end,(t.data?.[0].length||0)*1.5|0);t.data=[0,1].map(c=>{const n=new Float32Array(size);t.data&&n.set(t.data[c]);return n})}t.data[0].set(l,at);t.data[1].set(r,at);t.len=Math.max(t.len,end);peaks(t,at,end)},
+  write(i,at,l,r,add){const t=TP.tr[i],end=at+l.length,sr=A.sampleRate;if(end>TP.max*sr)return;if(!t.data||end>t.data[0].length){const size=Math.max(end,(t.data?.[0].length||0)*1.5|0);t.data=[0,1].map(c=>{const n=new Float32Array(size);t.data&&n.set(t.data[c]);return n})}if(add){for(let j=0;j<l.length;j++){t.data[0][at+j]+=l[j];t.data[1][at+j]+=r[j]}}else{t.data[0].set(l,at);t.data[1].set(r,at)}t.len=Math.max(t.len,end);peaks(t,at,end)},
   saved(i){persist(i);refresh()}};
 // vue studio
 const cv=el('canvas',0,el('div','dlanes',D.b)),cx=cv.getContext('2d');cv.width=760;cv.height=16*30+22;const BARS=32,LC=['#4aa3ff','#ff9f43','#2ecc71','#c56bff','#ff5c6c','#ffd21f'];let scroll=0;

@@ -81,3 +81,13 @@ Envoyez TOUS les fichiers de ce zip dans le même dossier.
 VERSION 18
 Salon : magnétophone commun. N’importe qui peut lancer, arrêter, armer. Chacun choisit l’instrument de sa piste et l’arme ;
 la piste est envoyée aux autres après ■ (attendre le message « reçue » avant de continuer). Même version pour tous.
+
+VERSION 19
+Une piste armée enregistre son instrument quel que soit le joueur ; « Tous les instruments » prend tout ce qui se joue.
+
+VERSION 20
+Studio commun : réglages, motifs, Play, tempo et pédales partagés. Le looper reste personnel.
+
+VERSION 21
+Salon : plus de va-et-vient entre les écrans, on voit où l’autre appuie, plus de doublon au magnétophone.
+Les pédales gardent leur instrument après réouverture.
