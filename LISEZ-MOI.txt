@@ -91,3 +91,10 @@ Studio commun : réglages, motifs, Play, tempo et pédales partagés. Le looper 
 VERSION 21
 Salon : plus de va-et-vient entre les écrans, on voit où l’autre appuie, plus de doublon au magnétophone.
 Les pédales gardent leur instrument après réouverture.
+
+VERSION 22
+Mini Pops : nouvelle façade, touches, curseurs, tempo, leviers et Start actifs.
+
+VERSION 23
+Mini Pops : « Charger les vrais sons » (sélectionner tous les fichiers audio d’un coup ; nommés bass, snare, rim, hat, cymbal, cowbell, conga, bongo, claves, quijada, guiro, tambourine).
+À charger sur chaque ordinateur.
