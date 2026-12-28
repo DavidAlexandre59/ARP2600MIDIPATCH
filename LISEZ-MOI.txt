@@ -98,3 +98,8 @@ Mini Pops : nouvelle façade, touches, curseurs, tempo, leviers et Start actifs.
 VERSION 23
 Mini Pops : « Charger les vrais sons » (sélectionner tous les fichiers audio d’un coup ; nommés bass, snare, rim, hat, cymbal, cowbell, conga, bongo, claves, quijada, guiro, tambourine).
 À charger sur chaque ordinateur.
+
+VERSION 24
+Mini Pops : sons par défaut de Iain McCurdy (freesound.org, CC BY 4.0), synthèses et non enregistrements de la machine.
+Recettes transcrites par csound-catalog, BSD-3, Copyright (c) 2014 Anton Kholomiov.
+Affichage de la Mini Pops corrigé.
