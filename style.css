@@ -130,3 +130,6 @@ body{margin:0;height:100%;display:flex;flex-direction:column;background:#141414;
 .face button.pstart.on{background:#0004;box-shadow:inset 0 8px 10px #0008}.face button.plever{background-size:100% 100%}.face button.plever.off{transform:translate(-50%,-50%) scaleY(-1)}
 .plamp{border-radius:50%;pointer-events:none}.plamp.g.on{background:radial-gradient(#cfc 0 20%,#2f8c 45%,#0000 70%);box-shadow:0 0 12px 3px #3f6a}.plamp.r.on{background:radial-gradient(#fcc 0 20%,#f22c 45%,#0000 70%);box-shadow:0 0 12px 3px #f336}
 .face button.plever{border:0;padding:0;background-color:transparent;cursor:pointer}
+/* message du haut sur une ligne : la barre ne change plus de hauteur au moment d'un clic */
+#info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;flex:0 1 230px}
+#desk>#eko.inst.max,#desk>#cr78.inst.max{width:min(820px,96vw)!important}#desk>#drums.inst.max,#desk>#vcs3.inst.max{width:min(720px,96vw)!important}

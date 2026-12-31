@@ -82,7 +82,7 @@ function machine(key,id,name,color,cls,rows,hit,patterns){const x=addInst(key,id
     return Array.from({length:16},(_,i)=>{const b=el('button','c'+(i>>2),grid);b.onclick=()=>{x.steps[k][i]^=1;show()};return b})});
   const show=()=>cells.forEach((row,k)=>row.forEach((b,i)=>b.classList.toggle('on',!!x.steps[k][i]))),go=el('button','go',x.body,'▶ Start'),l=el('label',0,x.body,'Shuffle'),sh=el('input',0,l);sh.type='range';sh.min=0;sh.max=10;sh.value=0;sh.oninput=()=>x.sh=+sh.value;
   go.onclick=()=>{audio();x.playing=!x.playing;if(x.playing){const running=drum.on||LN.on||Object.values(EX).some(y=>y!=x&&y.playing)||loops.some(t=>t.src);if(!running)T0=A.currentTime+.05;x.t=running?nextBar():T0;x.i=0}go.textContent=x.playing?'■ Stop':'▶ Start'};
-  setInterval(()=>{if(!x.playing||!A)return;while(x.t<A.currentTime+.12){const i=x.i%16,d=15/bpmNow(),t=x.t+(i%2?d*x.sh/30:0);x.steps.forEach((s,k)=>s[i]&&hit(x,k,t));cells.forEach(row=>row.forEach((b,j)=>b.classList.toggle('now',j==i)));x.t+=d;x.i++}},25);
+  setInterval(()=>{if(!x.playing||!A)return;while(x.t<A.currentTime+.12){const i=x.i%(x.lv[7]||16),d=15/bpmNow(),t=x.t+(i%2?d*x.sh/30:0);x.steps.forEach((s,k)=>s[i]&&hit(x,k,t));cells.forEach(row=>row.forEach((b,j)=>b.classList.toggle('now',j==i)));x.t+=d;if(!x.hold)x.i++}},25);
   presets(x,patterns,p=>{x.steps=rows.map((_,k)=>{const s=(p[1][k]||'').split(' ');return Array.from({length:16},(_,i)=>+s.includes(''+i))});show()});x.apply(x.preset.options[0].value);x.show=show;
   x.on=n=>{audio();hit(x,n%rows.length,A.currentTime)};x.off=()=>{};return x}
 const setTempo=v=>{const i=$('bpm').querySelector('input');i.value=v;i.dispatchEvent(new Event('change'))};
@@ -93,7 +93,7 @@ const k4='0 4 8 12',off='2 6 10 14',bk='4 12',e8='0 2 4 6 8 10 12 14',e16='0 1 2
 const S9=[['k',50,.45,1],['s',190,.18,.8],['t',90,.3,.8],['t',130,.26,.8],['t',180,.22,.8],['t',850,.04,.4],['n',1300,.14,.6],['n',8500,.05,.35],['n',8000,.3,.3],['n',5000,1.2,.3],['n',6500,.5,.2]];
 machine('tr','tr909','TR-909 (façon)','#ff8a30','tr',['Bass','Snare','Tom L','Tom M','Tom H','Rim','Clap','C.Hat','O.Hat','Crash','Ride'],(x,k,t)=>drumHit(M.tr,t,S9[k],x.lv[k]),
   {'Style Daft Punk · Around the World':[121,{0:k4,6:bk,8:off}],'Style Daft Punk · Da Funk':[111,{0:'0 4 8 10 12',1:bk,7:e8}],'Style Daft Punk · One More Time':[123,{0:k4,6:bk,8:off,7:e16}],'Style Daft Punk · Revolution 909':[126,{0:k4,1:bk,7:e16,8:off}],'House Chicago':[124,{0:k4,6:bk,8:off}],'Techno Détroit':[130,{0:k4,7:e16,8:off,10:e8}],'Style Robin S · Show Me Love':[122,{0:k4,1:bk,8:off}],'Vide':[120,{}]});
-machine('eko','eko','EKO ComputeRhythm (façon)','#e04040','ekobox',['Grosse caisse','Caisse claire','Charleston','Cymbale','Conga','Claves'],(x,k,t)=>drumHit(M.eko,t,[['k',60,.3,1],['s',200,.14,.6],['n',8000,.05,.3],['n',6000,.6,.2],['t',260,.18,.6],['t',2400,.05,.4]][k],x.lv[k]),
+machine('eko','eko','EKO ComputeRhythm (façon)','#e04040','ekobox',['Grosse caisse','Caisse claire','Charleston','Cymbale','Conga','Claves'],(x,k,t)=>ekoHit(x,k,t),
   {'Style Jarre · pulsation':[108,{0:'0 8',1:bk,2:e16,5:'3 6 10'}],'Rock':[112,{0:'0 8 10',1:bk,2:e8}],'Disco':[118,{0:k4,1:bk,2:off}],'Bossa':[100,{0:'0 3 4 7 8 11 12 15',2:e16,5:'0 3 6 10 13'}],'Afro':[105,{0:'0 6 10',4:'3 7 11 14 15',5:'0 3 6 10 12',2:e8}],'Vide':[100,{}]});
 
 // ---------- Looper 5 pistes (façon RC-505) ----------

@@ -103,3 +103,13 @@ VERSION 24
 Mini Pops : sons par défaut de Iain McCurdy (freesound.org, CC BY 4.0), synthèses et non enregistrements de la machine.
 Recettes transcrites par csound-catalog, BSD-3, Copyright (c) 2014 Anton Kholomiov.
 Affichage de la Mini Pops corrigé.
+
+VERSION 25
+Mini Pops redessinée (ne peut plus dépasser l’écran). Vu-mètres et transport du magnétophone identiques des deux côtés.
+Installation conseillée : un seul fichier index.html (supprimer les anciens fichiers).
+
+VERSION 26
+VCS 3 redessiné : dosseret, pupitre, potards gradués, matrice à fiches, joystick, vumètre.
+
+VERSION 27
+Vu-mètres actifs dès qu’un instrument est choisi sur une piste. EKO ComputeRhythm redessinée ; CR-78 ajoutée.

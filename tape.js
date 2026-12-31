@@ -25,7 +25,7 @@ S('rect',{x:385,y:20,width:230,height:62,rx:8,fill:'#0b0b0b'},deck);const counte
 const tx=(y,z,s,e)=>{const t=S('text',{x:500,y,'text-anchor':'middle','font-size':z,'font-weight':700,fill:'#1a1a1a',...e},deck);t.textContent=s};tx(140,46,'JamSyn',{'font-style':'italic'});tx(166,13,'BANDE 2 POUCES · 16 PISTES');
 const lampRec=S('circle',{cx:545,cy:215,r:10,fill:'#511'},deck);S('circle',{cx:455,cy:215,r:10,fill:'#2f6'},deck);tx(245,10,'SECTEUR          ENREG.',{'xml:space':'preserve'});
 const trans=el('div','trans',M_.b),btn=(t,f,c)=>{const b=el('button',c,trans,t);b.onclick=()=>{audio();f()};return b};
-const cmd=(c,v,remote)=>{audio();c=='loc'?locate(v):c=='stop'?stop():play(c=='rec');!remote&&TP.send&&TP.send({tp:'cmd',c,v})};
+const cmd=(c,v,remote)=>{audio();if(!remote&&c!='loc')v=now();if(remote&&(c=='play'||c=='rec')&&!TP.playing&&v!=null)TP.pos=v;TP.force=remote;if(!remote&&TP.send){TP.flush();TP.send({tp:'cmd',c,v})}c=='loc'?locate(v):c=='stop'?stop():play(c=='rec')};
 btn('⏮',()=>cmd('loc',0));btn('◀◀',()=>cmd('loc',now()-bar()));btn('▶▶',()=>cmd('loc',now()+bar()));btn('■',()=>cmd('stop'));const bPlay=btn('▶',()=>cmd('play'),'pl'),bRec=btn('●',()=>cmd(TP.rec?'stop':'rec'),'rc');
 // tranches et pistes
 const strips=el('div','strips',M_.b),list=el('div','dlist',D.b),views=[];
@@ -39,7 +39,7 @@ TP.tr.forEach((t,i)=>{const c=el('div','strip',strips);el('b','no',c,String(i+1)
   Mu.onclick=()=>{t.m=!t.m;refresh();mix()};So.onclick=()=>{t.s=!t.s;refresh();mix()};
   X.onclick=()=>{if(!t.len||TP.rec)return;if(X.textContent=='✕'){X.textContent='Sûr ?';setTimeout(()=>X.textContent='✕',2500);return}X.textContent='✕';erase(i);TP.send&&TP.send({tp:'erase',i})};
   const who=el('em',0,c);views.push(()=>{who.textContent=TP.label(t);in1.value=in2.value=t.src;k1();k2();for(const b of[arm,R])b.classList.toggle('on',t.arm);Mu.classList.toggle('on',t.m);So.classList.toggle('on',t.s);st.className='st'+(t.arm?' a':t.len?' f':'')})});
-TP.played=TP.played||(()=>true);TP.hears=TP.hears||(()=>true);TP.mine=TP.mine||(()=>true);TP.label=TP.label||(()=>'');const refresh=()=>views.forEach(f=>f());
+TP.played=TP.played||(()=>true);TP.local=Array(16).fill(0);TP.far=TP.far||(()=>0);TP.flush=TP.flush||(()=>{});TP.hears=TP.hears||(()=>true);TP.mine=TP.mine||(()=>true);TP.label=TP.label||(()=>'');const refresh=()=>views.forEach(f=>f());
 // moteur
 function erase(i){const t=TP.tr[i];t.data=null;t.len=0;t.peaks=[];stopSrc(t);refresh();persist(i)}
 function nodes(t){if(t.g)return;t.g=A.createGain();t.p=A.createStereoPanner();t.an=A.createAnalyser();t.an.fftSize=1024;t.g.connect(t.p);t.p.connect(t.an);t.an.connect(M.local)}
@@ -58,7 +58,7 @@ function record(t,i){const sr=A.sampleRate,p=new AudioWorkletNode(A,'tape',{chan
     const end=at+l.length;if(end>TP.max*sr){stop();return}if(!t.data||end>t.data[0].length){const size=Math.max(end,(t.data?.[0].length||sr*20)*2);t.data=[0,1].map(c=>{const n=new Float32Array(size);t.data&&n.set(t.data[c]);return n})}
     if(first==null)first=at;t.data[0].set(l,at);t.data[1].set(r,at);t.last=end;t.len=Math.max(t.len,end);peaks(t,at,end)}}
 const toBuffer=(ctx,t)=>{const b=ctx.createBuffer(2,t.len,A?A.sampleRate:48000);b.copyToChannel(t.data[0].subarray(0,t.len),0);b.copyToChannel(t.data[1].subarray(0,t.len),1);return b};
-async function play(rec){const armed=TP.tr.filter(t=>t.arm&&t.src);if(rec&&!armed.length)return say('Armez au moins une piste');if(TP.playing&&!rec)return;
+async function play(rec){const armed=TP.tr.filter(t=>t.arm&&t.src);if(rec&&!armed.length&&!TP.force)return say('Armez au moins une piste');if(TP.playing&&!rec)return;
   if(rec){if(!A.audioWorklet)return say('Enregistrement impossible : ouvrez le site en HTTPS');try{await module();tap['*']=tap['*']||A.createGain();for(const k in BUS)if(tap[k]){try{tap[k].disconnect(tap['*'])}catch(x){}TP.hears(k)&&tap[k].connect(tap['*'])}}catch(e){mod=null;return say('Enregistrement impossible depuis un fichier local : mettez le site en ligne')}}
   const from=now();if(TP.playing)halt(false);const busy=drum.on||LN.on||Object.values(EX).some(x=>x.playing)||loops.some(x=>x.src);
   const at=busy?nextBar():A.currentTime+.08;if(!busy)T0=at-from;TP.start=at-from;TP.playing=true;TP.rec=rec;
@@ -84,8 +84,10 @@ let ang=0,last=0,prev=0;const buf=new Float32Array(1024),lv=Array(16).fill(0);
   if(!D.w.hidden)draw();if(M_.w.hidden)return;const f=Math.min(1,pos/TP.max),rad=[135-75*f,60+75*f];
   reels.forEach((r,i)=>{r.g.setAttribute('transform',`rotate(${ang%360} ${r.x} 165)`);tapes[i].setAttribute('r',rad[i])});tapeLine.setAttribute('d',`M170 ${165+rad[0]}L335 325L405 305H595L665 325L830 ${165+rad[1]}`);
   counter.textContent=[Math.floor(pos/60),Math.floor(pos%60),Math.floor(pos*100%100)].map(n=>String(n).padStart(2,'0')).join(':');
-  TP.tr.forEach((t,i)=>{const an=t.mon||(TP.playing&&t.node?t.an:t.arm&&tap[t.src]?(t.probe&&t.probeKey==t.src?t.probe:(t.probeKey=t.src,t.probe=A.createAnalyser(),tap[t.src].connect(t.probe),t.probe)):null);let v=0;if(an){an.getFloatTimeDomainData(buf);for(let j=0;j<1024;j+=2)v=Math.max(v,Math.abs(buf[j]))}
-    lv[i]=Math.max(v,lv[i]*.9);needles[i].setAttribute('transform',`rotate(${-48+Math.min(96,lv[i]*220)} 56 66)`);leds[i].setAttribute('fill',lv[i]>.45?'#f22':'#511')})})(0);
+  TP.tr.forEach((t,i)=>{let v=0;const read=an=>{an.getFloatTimeDomainData(buf);for(let j=0;j<1024;j+=2)v=Math.max(v,Math.abs(buf[j]))};
+    const src=t.src=='*'?M?.an:tap[t.src];if(src){if(t.probeKey!=t.src){t.probe=A.createAnalyser();t.probe.fftSize=1024;src.connect(t.probe);t.probeKey=t.src}read(t.probe)}
+    if(TP.playing&&t.node)read(t.an);if(t.mon)read(t.mon);
+    TP.local[i]=v;lv[i]=Math.max(v,TP.far(i),lv[i]*.9);needles[i].setAttribute('transform',`rotate(${-48+Math.min(96,lv[i]*220)} 56 66)`);leds[i].setAttribute('fill',lv[i]>.45?'#f22':'#511')})})(0);
 // sauvegarde de la bande dans le navigateur, et export du mixage
 const db=new Promise(ok=>{try{const q=indexedDB.open('jamsyn-tape',1);q.onupgradeneeded=()=>q.result.createObjectStore('t');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
 const persist=async i=>{const d=await db;if(!d)return;const t=TP.tr[i],s=d.transaction('t','readwrite').objectStore('t');t.len?s.put({data:[t.data[0].slice(0,t.len),t.data[1].slice(0,t.len)],src:t.src},i):s.delete(i)};

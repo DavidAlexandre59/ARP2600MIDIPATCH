@@ -1,6 +1,6 @@
 // ---------- Studio commun : tous les réglages et tous les Play sont partagés dans le salon ----------
 (()=>{
-const host=()=>!!peer?.id?.startsWith('xeal2600-'),SYN=['drums','ln','tr','eko'];
+const host=()=>!!peer?.id?.startsWith('xeal2600-'),SYN=['drums','ln','tr','eko','cr'];
 TP.hears=k=>!links.size||host()||!SYN.includes(k);
 const J=JSON.stringify,copy=o=>JSON.parse(J(o)),chan={},seen={},got={};let n=0;
 const add=(key,get,set)=>{chan[key]={get,set};seen[key]=J(get())};
@@ -22,6 +22,7 @@ for(const[k,x]of Object.entries(EX)){if(k=='loop')continue;
   if(k=='pno')add('pnoType',()=>x.preset.value,v=>x.apply(v));
   else if(x.preset)add(k+'Name',()=>x.preset.value,v=>x.preset.value=v);
   if(x.v)add(k,()=>x.v,v=>x.set(copy(v)));
+  if(x.playing!==undefined&&!x.steps)add(k+'On',()=>x.playing,v=>{if(x.playing!=v)x.body.querySelector('.go').click()});
   if(x.steps){add(k+'Grid',()=>[x.steps,x.lv,x.sh],([s,l,h])=>{x.steps=s;x.lv=l;x.sh=h;x.show();[...x.body.querySelectorAll('.grid input')].forEach((e,i)=>e.value=l[i])});
     add(k+'On',()=>x.playing,v=>{if(x.playing!=v)x.body.querySelector('.go').click()})}}
 add('pins',()=>[...EX.vcs.pins],v=>{EX.vcs.pins=new Set(v);pins3()});
