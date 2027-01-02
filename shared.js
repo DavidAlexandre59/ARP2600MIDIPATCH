@@ -25,6 +25,7 @@ for(const[k,x]of Object.entries(EX)){if(k=='loop')continue;
   if(x.playing!==undefined&&!x.steps)add(k+'On',()=>x.playing,v=>{if(x.playing!=v)x.body.querySelector('.go').click()});
   if(x.steps){add(k+'Grid',()=>[x.steps,x.lv,x.sh],([s,l,h])=>{x.steps=s;x.lv=l;x.sh=h;x.show();[...x.body.querySelectorAll('.grid input')].forEach((e,i)=>e.value=l[i])});
     add(k+'On',()=>x.playing,v=>{if(x.playing!=v)x.body.querySelector('.go').click()})}}
+add('aksPins',()=>[...EX.aks.pins],v=>{EX.aks.pins=new Set(v);EX.aks.repin()});
 add('pins',()=>[...EX.vcs.pins],v=>{EX.vcs.pins=new Set(v);pins3()});
 add('harm',()=>EX.rmi.h,v=>{EX.rmi.h=v.slice();EX.rmi.body.querySelectorAll('.harm input').forEach((e,i)=>e.value=v[i]);upRmi()});
 const mel=EX.mel.body.querySelector(':scope>select');if(mel)add('melSound',()=>mel.value,v=>mel.value=v);

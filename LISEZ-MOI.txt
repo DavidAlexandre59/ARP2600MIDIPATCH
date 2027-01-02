@@ -113,3 +113,13 @@ VCS 3 redessiné : dosseret, pupitre, potards gradués, matrice à fiches, joyst
 
 VERSION 27
 Vu-mètres actifs dès qu’un instrument est choisi sur une piste. EKO ComputeRhythm redessinée ; CR-78 ajoutée.
+
+VERSION 28
+VCS 3 : façade d’après la photo, matrice 16 x 16, enveloppe trapèze, joystick.
+Dessinez un branchement en touchant un trou de la matrice (ligne = source, colonne = destination).
+
+VERSION 29
+Synthi AKS : façade d’après photo, matrice, joystick (façade seule : jouer avec le clavier commun ou en MIDI). VCS 3 : son rétabli.
+
+VERSION 30
+Téléphone et tablette : menu ☰, flèches ▲▼ pour réordonner. PC et Mac : transport et PANIQUE dans la barre (Échap aussi).
